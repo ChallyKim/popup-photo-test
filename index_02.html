@@ -1,4 +1,4 @@
-// 1. 전체 상품 카탈로그 (로모그래피 100/400/800, 코닥 프로이미지 100, 고독스, 라오와, 원더드, 맨프로토, 짓조 등 전체 반영)
+// 1. 전체 상품 카탈로그 (29종: Laowa, Wandrd, Manfrotto, Gitzo, Zhiyun, Harlowe, Ricoh, Sigma, 전체 Film 포함)
 const PRODUCT_CATALOG_IMAGES = {
   // === [ANALOG: KODAK COLOR FILM] ===
   KODAK_COLORPLUS_200: {
@@ -9,43 +9,31 @@ const PRODUCT_CATALOG_IMAGES = {
     imgUrl: "",
     fallback: makeFallbackProductPhoto("KODAK GOLD 200", "SAEKI MALL · GOLDEN HOUR FILM", "#D97706")
   },
-  KODAK_PRO_IMAGE_100: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK PRO IMAGE 100", "SAEKI MALL · CLEAR PORTRAIT FILM", "#F97316")
-  },
   KODAK_ULTRAMAX_400: {
     imgUrl: "",
     fallback: makeFallbackProductPhoto("KODAK ULTRAMAX 400", "SAEKI MALL · ALL-ROUND 400 FILM", "#EA580C")
   },
   KODAK_PORTRA: {
     imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK PORTRA 400 / 800", "SAEKI MALL · PRO COLOR FILM", "#C2410C")
+    fallback: makeFallbackProductPhoto("KODAK PORTRA 400 / 800", "SAEKI MALL · PRO PORTRAIT FILM", "#C2410C")
   },
   KODAK_EKTAR: {
     imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK EKTAR 100", "SAEKI MALL · ULTRA VIVID FILM", "#DC2626")
+    fallback: makeFallbackProductPhoto("KODAK EKTAR 100", "SAEKI MALL · VIVID LANDSCAPE FILM", "#DC2626")
   },
 
-  // === [ANALOG: LOMOGRAPHY & HARMAN & CINESTILL] ===
-  LOMOGRAPHY_100: {
+  // === [ANALOG: CINESTILL & SPECIAL COLOR FILM] ===
+  CINESTILL_800T: {
     imgUrl: "",
-    fallback: makeFallbackProductPhoto("LOMOGRAPHY COLOR 100", "SAEKI MALL · BLUE SKY VIVID FILM", "#0284C7")
+    fallback: makeFallbackProductPhoto("CINESTILL 800T", "SAEKI MALL · NIGHT CINEMA FILM", "#0284C7")
   },
-  LOMOGRAPHY_400_800: {
+  CINESTILL_400D: {
     imgUrl: "",
-    fallback: makeFallbackProductPhoto("LOMOGRAPHY COLOR 400 / 800", "SAEKI MALL · NIGHT & SNAP FILM", "#7C3AED")
+    fallback: makeFallbackProductPhoto("CINESTILL 400D", "SAEKI MALL · DAYLIGHT CINEMA FILM", "#0369A1")
   },
   HARMAN_PHOENIX_200: {
     imgUrl: "",
     fallback: makeFallbackProductPhoto("HARMAN PHOENIX 200", "SAEKI MALL · EXPERIMENTAL COLOR", "#E11D48")
-  },
-  CINESTILL_800T: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("CINESTILL 800T", "SAEKI MALL · NIGHT CINEMA FILM", "#0369A1")
-  },
-  CINESTILL_400D: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("CINESTILL 400D", "SAEKI MALL · DAYLIGHT CINEMA FILM", "#0E7490")
   },
 
   // === [ANALOG: ILFORD & KENTMERE B&W FILM] ===
@@ -56,10 +44,6 @@ const PRODUCT_CATALOG_IMAGES = {
   ILFORD_XP2: {
     imgUrl: "",
     fallback: makeFallbackProductPhoto("ILFORD XP2 SUPER 400", "SAEKI MALL · FINE GRAIN B&W FILM", "#475569")
-  },
-  ILFORD_FP4_DELTA: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("ILFORD FP4 / DELTA 100", "SAEKI MALL · HIGH DETAIL B&W FILM", "#64748B")
   },
   KENTMERE_400: {
     imgUrl: "",
@@ -99,7 +83,7 @@ const PRODUCT_CATALOG_IMAGES = {
   },
   SIGMA_24: {
     imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA 24mm F2 / 17mm F4", "SAEKI MALL · WIDE I-SERIES LENS", "#4B5563")
+    fallback: makeFallbackProductPhoto("SIGMA 24mm F2 DG", "SAEKI MALL · WIDE I-SERIES LENS", "#4B5563")
   },
   SIGMA_ART_35: {
     imgUrl: "",
@@ -114,7 +98,7 @@ const PRODUCT_CATALOG_IMAGES = {
     fallback: makeFallbackProductPhoto("LAOWA MACRO & ULTRA-WIDE", "SAEKI MALL · SPECIALTY OPTICS", "#0F766E")
   },
 
-  // === [DIGITAL & GEAR: LIGHTING, TRIPODS, BAGS, ACCESSORIES] ===
+  // === [DIGITAL & GEAR: LIGHTING, TRIPODS, BAGS] ===
   HARLOWE_LIGHT: {
     imgUrl: "",
     fallback: makeFallbackProductPhoto("HARLOWE VINTAGE LIGHT", "SAEKI MALL · RETRO STUDIO LIGHT", "#92400E")
@@ -122,10 +106,6 @@ const PRODUCT_CATALOG_IMAGES = {
   ZHIYUN_LIGHT: {
     imgUrl: "",
     fallback: makeFallbackProductPhoto("ZHIYUN MOLUS / FIVERAY", "SAEKI MALL · POCKET CREATOR LIGHT", "#0369A1")
-  },
-  GODOX_RETRO_LIGHT: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("GODOX LUX / MINI FLASH", "SAEKI MALL · CLASSIC FLASH & LED", "#B45309")
   },
   GITZO_TRIPOD: {
     imgUrl: "",
@@ -146,69 +126,65 @@ const PRODUCT_CATALOG_IMAGES = {
   JOBY_CREATOR: {
     imgUrl: "",
     fallback: makeFallbackProductPhoto("JOBY GORILLAPOD & GRIP", "SAEKI MALL · MOBILE & VLOG GEAR", "#B91C1C")
-  },
-  CAMERA_ACCESSORY_KIT: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("STRAP & FILTER ACCESSORY", "SAEKI MALL · ESSENTIAL PHOTO GEAR", "#475569")
   }
 };
 
-// 2. 8대 취향 타이틀별 복수 상품 매칭 (아날로그 3종 + 디지털·기어 3종 = 총 6개 선택지 제공)
+// 2. 8대 세부 취향 유형(Persona) 매칭 데이터 (3인 동반 방문 시에도 다양한 결과 도출)
 const TASTE_MATCHING_PROFILES = {
   SUNLIT_DAILY: {
     badge: "TYPE 01 · WARM DAILY",
     title: "햇살 머금은 일상의 기록가",
     summary: "오후의 따뜻한 햇살 아래 카페와 산책길의 포근한 온도를 남기는 감성파입니다.",
-    analogProducts: ["KODAK_GOLD_200", "KODAK_COLORPLUS_200", "PENTAX_17"],
-    digitalProducts: ["RICOH_GR", "SIGMA_45", "WANDRD_SLING"]
+    analogProducts: ["KODAK_GOLD_200", "KODAK_COLORPLUS_200"],
+    digitalProducts: ["RICOH_GR", "WANDRD_SLING"]
   },
   NOSTALGIA_SNAP: {
     badge: "TYPE 02 · CASUAL SNAP",
     title: "가벼운 발걸음의 감성 수집가",
     summary: "무거운 장비 대신 주머니 속 가벼운 카메라로 예기치 못한 순간을 수집합니다.",
-    analogProducts: ["KODAK_FUNSAVER", "LOMOGRAPHY_SIMPLE", "KODAK_ULTRAMAX_400"],
-    digitalProducts: ["SIGMA_24", "JOBY_CREATOR", "WANDRD_SLING"]
+    analogProducts: ["KODAK_FUNSAVER", "PENTAX_17"],
+    digitalProducts: ["SIGMA_45", "JOBY_CREATOR"]
   },
   NEON_DIRECTOR: {
     badge: "TYPE 03 · NIGHT CINEMA",
     title: "네온 아래 밤의 시네마 디렉터",
     summary: "어둠이 내린 도시의 불빛과 네온사인을 영화의 한 장면처럼 담아내는 연출가입니다.",
-    analogProducts: ["CINESTILL_800T", "LOMOGRAPHY_400_800", "KODAK_PORTRA"],
-    digitalProducts: ["SIGMA_ART_35", "ZHIYUN_LIGHT", "MANFROTTO_TRIPOD"]
+    analogProducts: ["CINESTILL_800T", "KODAK_ULTRAMAX_400"],
+    digitalProducts: ["SIGMA_ART_35", "ZHIYUN_LIGHT"]
   },
   RETRO_STUDIO: {
     badge: "TYPE 04 · MOOD LIGHTING",
     title: "빛을 빚어내는 빈티지 연출가",
     summary: "실내 무드 조명과 세심한 빛의 각도로 인물의 깊은 분위기를 완성합니다.",
-    analogProducts: ["CINESTILL_400D", "KODAK_PORTRA", "PENTAX_17"],
-    digitalProducts: ["HARLOWE_LIGHT", "GODOX_RETRO_LIGHT", "SIGMA_ART_35"]
+    analogProducts: ["CINESTILL_400D", "LOMOGRAPHY_SIMPLE"],
+    digitalProducts: ["HARLOWE_LIGHT", "MANFROTTO_TRIPOD"]
   },
   SHADOW_ARCHIVIST: {
     badge: "TYPE 05 · STREET MONO",
     title: "빛과 그림자의 고독한 아카이브",
     summary: "화려한 색을 덜어낸 흑백의 명암과 거리의 결정적 순간에 집중하는 시선입니다.",
-    analogProducts: ["ILFORD_HP5", "KENTMERE_400", "ILFORD_SINGLE_USE"],
-    digitalProducts: ["RICOH_GR", "SIGMA_45", "CAMERA_ACCESSORY_KIT"]
+    analogProducts: ["ILFORD_HP5", "KENTMERE_400"],
+    digitalProducts: ["RICOH_GR", "SIGMA_24"]
   },
   MACRO_ARCHITECT: {
     badge: "TYPE 06 · TEXTURE & OPTICS",
     title: "디테일을 탐구하는 정밀한 시선",
     summary: "건축물의 기하학적 선과 피사체의 미세한 질감을 독창적인 화각으로 포착합니다.",
-    analogProducts: ["ILFORD_XP2", "KODAK_EKTAR", "ILFORD_FP4_DELTA"],
-    digitalProducts: ["LAOWA_MACRO_WIDE", "GITZO_TRIPOD", "SIGMA_ZOOM"]
+    analogProducts: ["ILFORD_XP2", "ILFORD_SINGLE_USE"],
+    digitalProducts: ["LAOWA_MACRO_WIDE", "GITZO_TRIPOD"]
   },
   VIVID_EXPLORER: {
     badge: "TYPE 07 · VIVID ADVENTURE",
     title: "푸른 하늘을 달리는 비비드 탐험가",
-    summary: "맑은 날의 쨍한 채도와 푸른 하늘, 대자연의 에너지를 선명하게 기록하는 모험가입니다.",
-    analogProducts: ["LOMOGRAPHY_100", "KODAK_EKTAR", "HARMAN_PHOENIX_200"],
-    digitalProducts: ["SIGMA_BF", "SIGMA_24", "WANDRD_PRVKE"]
+    summary: "맑은 날의 쨍한 채도와 낯선 여행지의 에너지를 선명하게 기록하는 모험가입니다.",
+    analogProducts: ["KODAK_EKTAR", "HARMAN_PHOENIX_200"],
+    digitalProducts: ["SIGMA_BF", "WANDRD_PRVKE"]
   },
   ALLROUND_CREATOR: {
     badge: "TYPE 08 · HYBRID CREATOR",
     title: "순간을 콘텐츠로 담는 올라운더",
     summary: "인물 스냅부터 브이로그까지 아날로그와 디지털을 넘나들며 스토리를 만듭니다.",
-    analogProducts: ["KODAK_PRO_IMAGE_100", "KODAK_ULTRAMAX_400", "PENTAX_17"],
-    digitalProducts: ["SIGMA_ZOOM", "ZHIYUN_LIGHT", "JOBY_CREATOR"]
+    analogProducts: ["KODAK_PORTRA", "PENTAX_17"],
+    digitalProducts: ["SIGMA_ZOOM", "ZHIYUN_LIGHT"]
   }
 };
