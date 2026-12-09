@@ -1,1772 +1,2125 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>나의 사진 취향 찾기 | THE HYUNDAI SEOUL POP-UP</title>
-<style>
-  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-
-  :root {
-    --bg-paper: #FAF8F5;
-    --bg-card: #FFFFFF;
-    --bg-sub: #F2EFE9;
-    --ink-black: #191919;
-    --ink-gray: #66645E;
-    --border-line: #191919;
-    --accent-yellow: #F5B800;
-    --accent-orange: #FF5A26;
-    --accent-blue: #2563EB;
-    --accent-green: #059669;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    width: 100%;
-    height: 100%;
-    background-color: #EAE6DF;
-    color: var(--ink-black);
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-  }
-
-  .app-shell {
-    width: 100%;
-    min-height: 100vh;
-    max-width: 760px;
-    margin: 0 auto;
-    background-color: var(--bg-paper);
-    border-left: 1.5px solid var(--border-line);
-    border-right: 1.5px solid var(--border-line);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-  }
-
-  /* 상단 매거진 헤더 */
-  .top-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 24px;
-    border-bottom: 1.5px solid var(--border-line);
-    background-color: var(--bg-paper);
-    position: sticky;
-    top: 0;
-    z-index: 50;
-  }
-
-  .header-logo {
-    font-size: 13.5px;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .logo-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--accent-orange);
-    display: inline-block;
-  }
-
-  .reset-pill-btn {
-    background: var(--bg-card);
-    border: 1.5px solid var(--border-line);
-    color: var(--ink-black);
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 2px 2px 0px var(--ink-black);
-    transition: transform 0.1s;
-  }
-  .reset-pill-btn:hover {
-    background: #FFF3D1;
-  }
-  .reset-pill-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: none;
-  }
-
-  /* 화면 전환 */
-  .screen {
-    display: none;
-    flex: 1;
-    flex-direction: column;
-    animation: fadeUp 0.28s ease-out;
-  }
-  .screen.active {
-    display: flex;
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ================= 1. 인트로 + 닉네임 입력 ================= */
-  .intro-container {
-    padding: 32px 28px 40px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    flex: 1;
-  }
-
-  .issue-tag {
-    display: inline-block;
-    align-self: flex-start;
-    background: var(--accent-yellow);
-    border: 1.5px solid var(--border-line);
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    margin-bottom: 18px;
-    box-shadow: 2px 2px 0px var(--ink-black);
-  }
-
-  .intro-headline {
-    font-size: clamp(30px, 4.8vw, 46px);
-    font-weight: 900;
-    line-height: 1.25;
-    letter-spacing: -0.025em;
-    margin-bottom: 14px;
-    word-break: keep-all;
-  }
-
-  .intro-headline span.highlight {
-    background: linear-gradient(transparent 58%, #FFE07D 58%);
-    padding: 0 4px;
-  }
-
-  .intro-subcopy {
-    font-size: clamp(15.5px, 2.1vw, 19px);
-    line-height: 1.6;
-    color: var(--ink-gray);
-    margin-bottom: 24px;
-    word-break: keep-all;
-  }
-
-  .intro-collage-box {
-    width: 100%;
-    background: var(--bg-card);
-    border: 1.5px solid var(--border-line);
-    border-radius: 20px;
-    padding: 16px;
-    margin-bottom: 24px;
-    box-shadow: 5px 5px 0px var(--ink-black);
-    position: relative;
-  }
-
-  .tape-strip {
-    width: 84px;
-    height: 20px;
-    background: rgba(255, 90, 38, 0.25);
-    border: 1px dashed rgba(25, 25, 25, 0.4);
-    position: absolute;
-    top: -10px;
-    left: 50%;
-    transform: translateX(-50%) rotate(-2deg);
-  }
-
-  /* 29CM 스타일 닉네임 입력 카드 */
-  .nickname-box {
-    background: #FFFFFF;
-    border: 1.5px solid var(--border-line);
-    border-radius: 16px;
-    padding: 14px 18px;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 3px 3px 0px var(--ink-black);
-  }
-
-  .nickname-label {
-    font-size: 14px;
-    font-weight: 900;
-    white-space: nowrap;
-    color: var(--ink-black);
-  }
-
-  .nickname-input {
-    flex: 1;
-    border: none;
-    outline: none;
-    font-size: 16px;
-    font-weight: 700;
-    font-family: inherit;
-    color: var(--ink-black);
-    background: transparent;
-  }
-  .nickname-input::placeholder {
-    color: #A3A098;
-    font-weight: 500;
-  }
-
-  .cta-main-btn {
-    width: 100%;
-    padding: 20px 24px;
-    background: var(--ink-black);
-    color: #FFFFFF;
-    border: 1.5px solid var(--border-line);
-    border-radius: 16px;
-    font-size: clamp(18px, 2.4vw, 22px);
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 4px 4px 0px var(--accent-orange);
-    transition: all 0.15s;
-  }
-  .cta-main-btn:hover {
-    background: #2C2C2C;
-    transform: translate(-1px, -1px);
-  }
-  .cta-main-btn:active {
-    transform: translate(3px, 3px);
-    box-shadow: 1px 1px 0px var(--accent-orange);
-  }
-
-  /* ================= 2. 관심 탐색 방향 선택 화면 ================= */
-  .category-container {
-    padding: 32px 26px 40px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    flex: 1;
-  }
-
-  .cat-step-pill {
-    display: inline-block;
-    background: var(--bg-sub);
-    border: 1.5px solid var(--border-line);
-    padding: 5px 14px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 900;
-    margin-bottom: 14px;
-  }
-
-  .cat-headline {
-    font-size: clamp(25px, 3.6vw, 35px);
-    font-weight: 900;
-    line-height: 1.32;
-    letter-spacing: -0.025em;
-    margin-bottom: 10px;
-    word-break: keep-all;
-  }
-
-  .cat-sub {
-    font-size: 15.5px;
-    color: var(--ink-gray);
-    margin-bottom: 26px;
-    word-break: keep-all;
-  }
-
-  .cat-card-list {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    margin-bottom: 28px;
-  }
-
-  .cat-select-card {
-    width: 100%;
-    background: var(--bg-card);
-    border: 2px solid var(--border-line);
-    border-radius: 20px;
-    padding: 20px 22px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    cursor: pointer;
-    text-align: left;
-    box-shadow: 4px 4px 0px var(--ink-black);
-    transition: all 0.16s ease;
-  }
-
-  /* 29CM 스타일 마우스오버 컬러 반영 */
-  .cat-select-card.analog-hover:hover { background-color: #FFF6D6; transform: translate(-2px, -2px); }
-  .cat-select-card.digital-hover:hover { background-color: #E6F0FF; transform: translate(-2px, -2px); }
-  .cat-select-card.total-hover:hover { background-color: #E3FCEC; transform: translate(-2px, -2px); }
-
-  .cat-select-card:active {
-    transform: translate(3px, 3px);
-    box-shadow: 1px 1px 0px var(--ink-black);
-  }
-
-  .cat-card-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .cat-icon-box {
-    width: 56px;
-    height: 56px;
-    border-radius: 15px;
-    border: 1.5px solid var(--border-line);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    flex-shrink: 0;
-  }
-
-  .cat-icon-box.analog { background: #FDE68A; }
-  .cat-icon-box.digital { background: #DBEAFE; }
-  .cat-icon-box.total { background: #D1FAE5; }
-
-  .cat-badge-tag {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: var(--bg-sub);
-    border: 1px solid var(--border-line);
-    margin-bottom: 5px;
-  }
-
-  .cat-card-title {
-    font-size: clamp(19px, 2.6vw, 23px);
-    font-weight: 900;
-    color: var(--ink-black);
-    margin-bottom: 4px;
-    word-break: keep-all;
-  }
-
-  .cat-card-desc {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--ink-gray);
-    word-break: keep-all;
-  }
-
-  .cat-arrow {
-    font-size: 20px;
-    font-weight: 900;
-    color: var(--ink-black);
-  }
-
-  /* ================= 3. 7문항 × 4선택지 퀴즈 화면 ================= */
-  .quiz-container {
-    padding: 26px 26px 34px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    flex: 1;
-  }
-
-  .quiz-progress-header {
-    margin-bottom: 20px;
-  }
-
-  .step-counter-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13.5px;
-    font-weight: 800;
-    margin-bottom: 8px;
-  }
-
-  .step-badge {
-    background: var(--bg-sub);
-    border: 1.5px solid var(--border-line);
-    padding: 4px 12px;
-    border-radius: 999px;
-  }
-
-  .progress-track {
-    width: 100%;
-    height: 10px;
-    background: var(--bg-sub);
-    border: 1.5px solid var(--border-line);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .progress-bar {
-    height: 100%;
-    background: var(--accent-orange);
-    width: 14%;
-    transition: width 0.3s ease;
-  }
-
-  .q-illustration-tag {
-    font-size: 32px;
-    margin-bottom: 10px;
-  }
-
-  .q-title {
-    font-size: clamp(22px, 3.2vw, 31px);
-    font-weight: 900;
-    line-height: 1.32;
-    letter-spacing: -0.02em;
-    margin-bottom: 6px;
-    word-break: keep-all;
-  }
-
-  .q-hint {
-    font-size: 14.5px;
-    color: var(--ink-gray);
-    margin-bottom: 20px;
-  }
-
-  .choice-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-
-  .choice-card {
-    width: 100%;
-    text-align: left;
-    background: var(--bg-card);
-    border: 1.5px solid var(--border-line);
-    border-radius: 15px;
-    padding: 15px 18px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    box-shadow: 3px 3px 0px var(--ink-black);
-    transition: all 0.16s ease;
-  }
-
-  /* 29CM 스타일: 선택지 호버 시 4가지 고유 파스텔 컬러 전환 */
-  .choice-card:nth-child(1):hover {
-    background-color: #FFF4CC;
-    border-color: #191919;
-    transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0px #F5B800;
-  }
-  .choice-card:nth-child(2):hover {
-    background-color: #FFE8DF;
-    border-color: #191919;
-    transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0px #FF5A26;
-  }
-  .choice-card:nth-child(3):hover {
-    background-color: #E3EEFF;
-    border-color: #191919;
-    transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0px #2563EB;
-  }
-  .choice-card:nth-child(4):hover {
-    background-color: #DDFCEB;
-    border-color: #191919;
-    transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0px #059669;
-  }
-
-  .choice-card:active {
-    transform: translate(3px, 3px) !important;
-    box-shadow: none !important;
-  }
-
-  .choice-emoji {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-    background: var(--bg-sub);
-    border: 1.5px solid var(--border-line);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    flex-shrink: 0;
-  }
-
-  .choice-texts {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .choice-main {
-    font-size: clamp(15.5px, 2.1vw, 18.5px);
-    font-weight: 800;
-    line-height: 1.35;
-    color: var(--ink-black);
-    word-break: keep-all;
-  }
-
-  .choice-sub {
-    font-size: 13px;
-    color: var(--ink-gray);
-    line-height: 1.35;
-    word-break: keep-all;
-  }
-
-  .back-row {
-    display: flex;
-    justify-content: flex-start;
-  }
-
-  .prev-pill-btn {
-    background: var(--bg-sub);
-    border: 1.5px solid var(--border-line);
-    padding: 9px 17px;
-    border-radius: 999px;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--ink-black);
-    cursor: pointer;
-  }
-  .prev-pill-btn:hover {
-    background: #E5E0D8;
-  }
-
-  /* ================= 4. 결과 화면 (29CM 2단 섹션 구조) ================= */
-  .result-wrapper {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .result-hero-section {
-    padding: 32px 26px 40px;
-    border-bottom: 1.5px solid var(--border-line);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    transition: background-color 0.3s;
-  }
-
-  .result-eyebrow {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--ink-black);
-    background: #FFFFFF;
-    border: 1.5px solid var(--border-line);
-    padding: 6px 16px;
-    border-radius: 999px;
-    margin-bottom: 18px;
-    box-shadow: 2px 2px 0px var(--ink-black);
-  }
-
-  .result-big-title {
-    font-size: clamp(32px, 5.2vw, 50px);
-    font-weight: 900;
-    line-height: 1.22;
-    letter-spacing: -0.03em;
-    color: var(--ink-black);
-    margin-bottom: 12px;
-    word-break: keep-all;
-  }
-
-  .result-one-liner {
-    font-size: clamp(16px, 2.2vw, 20px);
-    font-weight: 700;
-    color: #333333;
-    margin-bottom: 22px;
-    word-break: keep-all;
-  }
-
-  .collage-art-frame {
-    width: 100%;
-    max-width: 540px;
-    background: #FFFFFF;
-    border: 2px solid var(--border-line);
-    border-radius: 22px;
-    padding: 18px;
-    margin-bottom: 22px;
-    box-shadow: 6px 6px 0px var(--ink-black);
-    position: relative;
-  }
-
-  .collage-svg-stage {
-    width: 100%;
-    border-radius: 14px;
-    overflow: hidden;
-    border: 1.5px solid var(--border-line);
-    margin-bottom: 14px;
-    background: #FAF8F5;
-  }
-
-  .collage-tags {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .c-tag {
-    font-size: 13px;
-    font-weight: 800;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: var(--bg-sub);
-    border: 1.5px solid var(--border-line);
-    color: var(--ink-black);
-  }
-
-  .result-story-desc {
-    max-width: 560px;
-    font-size: 15.5px;
-    line-height: 1.65;
-    color: #2B2B2B;
-    margin-bottom: 18px;
-    word-break: keep-all;
-  }
-
-  /* 고민 해소 솔루션 요약 뱃지 */
-  .solution-pill-box {
-    max-width: 540px;
-    width: 100%;
-    background: #FFFFFF;
-    border: 1.5px dashed var(--border-line);
-    border-radius: 14px;
-    padding: 14px 18px;
-    margin-bottom: 26px;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.5;
-    color: var(--ink-black);
-    word-break: keep-all;
-  }
-
-  .scroll-down-cta {
-    background: var(--ink-black);
-    color: #FFFFFF;
-    border: none;
-    padding: 15px 28px;
-    border-radius: 999px;
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.16);
-    animation: bounceDown 1.8s infinite;
-  }
-
-  @keyframes bounceDown {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(5px); }
-  }
-
-  /* [SECTION 02] 그런 당신에게 추천할게요 (실제 제품 사진 썸네일 카드) */
-  .recommend-section {
-    padding: 44px 26px 48px;
-    background-color: #FFFDF7;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .rec-section-title {
-    font-size: clamp(28px, 4.4vw, 42px);
-    font-weight: 900;
-    letter-spacing: -0.025em;
-    text-align: center;
-    margin-bottom: 10px;
-    word-break: keep-all;
-  }
-
-  .rec-section-sub {
-    font-size: 16px;
-    line-height: 1.55;
-    color: var(--ink-gray);
-    text-align: center;
-    margin-bottom: 24px;
-    word-break: keep-all;
-  }
-
-  .zone-filter-tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 28px;
-    background: var(--bg-sub);
-    padding: 6px;
-    border-radius: 999px;
-    border: 1.5px solid var(--border-line);
-  }
-
-  .zone-tab-btn {
-    padding: 8px 18px;
-    border-radius: 999px;
-    border: none;
-    background: transparent;
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--ink-gray);
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-
-  .zone-tab-btn.active {
-    background: var(--ink-black);
-    color: #FFFFFF;
-  }
-
-  .product-visual-grid {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-    margin-bottom: 34px;
-  }
-
-  .prod-visual-card {
-    background: #FFFFFF;
-    border: 1.5px solid var(--border-line);
-    border-radius: 20px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    box-shadow: 4px 4px 0px var(--ink-black);
-    transition: transform 0.15s;
-  }
-  .prod-visual-card:hover {
-    transform: translateY(-3px);
-  }
-
-  .prod-top-badges {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-
-  .zone-pill {
-    font-size: 11px;
-    font-weight: 900;
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--border-line);
-  }
-  .zone-pill.analog { background: #FDE68A; color: #191919; }
-  .zone-pill.digital { background: #DBEAFE; color: #1E3A8A; }
-
-  .rental-pill {
-    font-size: 11px;
-    font-weight: 800;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: #D1FAE5;
-    border: 1px solid #059669;
-    color: #065F46;
-  }
-
-  /* 세기몰 실제 제품 사진 썸네일 컨테이너 */
-  .prod-photo-box {
-    width: 100%;
-    height: 165px;
-    background: #FFFFFF;
-    border-radius: 14px;
-    border: 1px solid #E5E7EB;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 12px;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .prod-photo-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 10px;
-    transition: transform 0.25s ease;
-  }
-  .prod-visual-card:hover .prod-photo-box img {
-    transform: scale(1.05);
-  }
-
-  .prod-cat-caption {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink-gray);
-    margin-bottom: 4px;
-  }
-
-  .prod-title-text {
-    font-size: 15.5px;
-    font-weight: 900;
-    line-height: 1.35;
-    color: var(--ink-black);
-    word-break: keep-all;
-  }
-
-  .prod-mood-note {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px dashed #E5E7EB;
-    font-size: 12.5px;
-    color: #4B5563;
-    line-height: 1.4;
-  }
-
-  .curator-ticket-box {
-    width: 100%;
-    background: var(--bg-sub);
-    border: 1.5px solid var(--border-line);
-    border-radius: 20px;
-    padding: 24px 20px;
-    text-align: center;
-    margin-bottom: 24px;
-  }
-
-  .curator-quote {
-    font-size: clamp(17px, 2.4vw, 21px);
-    font-weight: 900;
-    line-height: 1.4;
-    color: var(--ink-black);
-    margin-bottom: 8px;
-    word-break: keep-all;
-  }
-
-  .curator-guide {
-    font-size: 14px;
-    color: var(--ink-gray);
-    line-height: 1.5;
-    word-break: keep-all;
-  }
-
-  .result-bottom-btns {
-    width: 100%;
-    display: flex;
-    gap: 12px;
-  }
-
-  .outline-btn {
-    flex: 1;
-    padding: 16px;
-    background: #FFFFFF;
-    border: 1.5px solid var(--border-line);
-    border-radius: 14px;
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--ink-black);
-    cursor: pointer;
-    box-shadow: 3px 3px 0px var(--ink-black);
-  }
-  .outline-btn:hover {
-    background: #FFF8E7;
-  }
-  .outline-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: none;
-  }
-
-  .bottom-footer {
-    padding: 14px 24px;
-    border-top: 1.5px solid var(--border-line);
-    background: var(--bg-paper);
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink-gray);
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 사진 취향 찾기 | SAEKI · THE HYUNDAI SEOUL</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg-canvas: #F4F1EA;
+      --bg-paper: #FAF8F4;
+      --bg-white: #FFFFFF;
+      --ink-black: #141414;
+      --ink-gray: #525252;
+      --ink-muted: #8C8C8C;
+      --accent-orange: #FF4800;
+      --accent-blue: #1D4ED8;
+      --accent-yellow: #FFD233;
+      --accent-green: #16A34A;
+      --accent-pink: #F472B6;
+      --border-black: #141414;
+      --border-light: #E2DDD2;
+      --shadow-hard: 4px 4px 0px #141414;
+      --shadow-hard-sm: 2px 2px 0px #141414;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-black);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 16px 44px;
+      background-image: radial-gradient(#D5CFC2 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 960px;
+      background: var(--bg-paper);
+      border: 2px solid var(--border-black);
+      box-shadow: 8px 8px 0px var(--border-black);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Top Editorial Header ── */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 22px;
+      background: var(--bg-white);
+      border-bottom: 2px solid var(--border-black);
+      gap: 12px;
+    }
+    .brand-tag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .brand-dot {
+      width: 9px; height: 9px;
+      background: var(--accent-orange);
+      border: 1.5px solid var(--ink-black);
+      border-radius: 50%;
+    }
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .idle-timer {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      margin-right: 4px;
+    }
+    .btn-mini {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--ink-black);
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink-black);
+      transition: all 0.12s;
+    }
+    .btn-mini:hover { background: var(--ink-black); color: var(--bg-white); }
+
+    /* ── Screen Container ── */
+    .screen { display: none; animation: fadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .screen.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ══════════════════════════════════════════
+       SCREEN 1: INTRO (29CM Collage + Nickname Input)
+    ══════════════════════════════════════════ */
+    .intro-wrap { padding: 36px 28px 40px; }
+
+    .collage-stage {
+      position: relative;
+      height: 185px;
+      max-width: 720px;
+      margin: 0 auto 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .sticker-badge {
+      position: absolute;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 2px solid var(--ink-black);
+      box-shadow: var(--shadow-hard-sm);
+      letter-spacing: 0.04em;
+      z-index: 4;
+    }
+    .st-analog {
+      background: var(--accent-yellow);
+      top: 12px; left: 8%;
+      transform: rotate(-6deg);
+    }
+    .st-digital {
+      background: #DBEAFE;
+      color: var(--accent-blue);
+      bottom: 14px; right: 8%;
+      transform: rotate(5deg);
+    }
+    .st-popup {
+      background: var(--accent-orange);
+      color: #fff;
+      top: 10px; right: 10%;
+      transform: rotate(4deg);
+      font-size: 11px;
+    }
+
+    .collage-cards {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 2;
+    }
+    .c-card {
+      width: 116px; height: 136px;
+      background: var(--bg-white);
+      border: 2px solid var(--ink-black);
+      box-shadow: var(--shadow-hard);
+      padding: 8px 8px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s;
+    }
+    .c-card:nth-child(1) { transform: rotate(-5deg) translateY(6px); background: #FFFBEB; }
+    .c-card:nth-child(2) { transform: rotate(2deg) translateY(-6px); background: #EFF6FF; z-index: 3; }
+    .c-card:nth-child(3) { transform: rotate(-3deg) translateY(4px); background: #FEF2F2; }
+    .c-card svg { width: 58px; height: 58px; margin-bottom: 6px; }
+    .c-card span { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: var(--ink-gray); }
+
+    .intro-copy { text-align: center; max-width: 600px; margin: 0 auto 26px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-orange);
+      margin-bottom: 10px;
+    }
+    .intro-title {
+      font-size: clamp(28px, 4.4vw, 40px);
+      font-weight: 900;
+      line-height: 1.22;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+    .intro-title mark {
+      background: linear-gradient(transparent 55%, var(--accent-yellow) 55%);
+      color: inherit;
+      padding: 0 3px;
+    }
+    .intro-desc {
+      font-size: 15px;
+      color: var(--ink-gray);
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    /* Nickname Input Box */
+    .nickname-box {
+      max-width: 440px;
+      margin: 0 auto 24px;
+      background: var(--bg-white);
+      border: 2px solid var(--ink-black);
+      box-shadow: var(--shadow-hard);
+      padding: 16px 18px;
+    }
+    .nickname-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .nickname-label span.opt {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .nickname-input {
+      width: 100%;
+      border: 1.5px solid var(--ink-black);
+      background: var(--bg-paper);
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-black);
+      outline: none;
+      transition: background 0.15s;
+    }
+    .nickname-input::placeholder { color: #A39E93; font-weight: 500; }
+    .nickname-input:focus { background: #FFFDF7; border-color: var(--accent-orange); }
+
+    .cta-center { text-align: center; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--ink-black);
+      color: var(--bg-white);
+      border: 2px solid var(--ink-black);
+      box-shadow: var(--shadow-hard);
+      padding: 16px 36px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+    }
+    .btn-primary:hover {
+      background: var(--accent-orange);
+      border-color: var(--ink-black);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--ink-black);
+    }
+    .btn-primary:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--ink-black); }
+
+    .intro-meta-strip {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1.5px dashed var(--border-light);
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-gray);
+    }
+
+    /* ══════════════════════════════════════════
+       SCREEN 2: PATH SELECTION & QUIZ
+    ══════════════════════════════════════════ */
+    .quiz-wrap { padding: 28px 32px 38px; max-width: 760px; margin: 0 auto; }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .step-badge {
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--ink-black);
+      color: var(--bg-white);
+      padding: 4px 10px;
+      letter-spacing: 0.05em;
+    }
+    .path-pill-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border: 1.5px solid var(--ink-black);
+      background: var(--bg-white);
+    }
+    .path-pill-tag.analog { background: #FEF3C7; }
+    .path-pill-tag.digital { background: #DBEAFE; color: var(--accent-blue); }
+    .path-pill-tag.total { background: #DCFCE7; color: #15803D; }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: var(--bg-white);
+      border: 1.5px solid var(--ink-black);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-orange);
+      transition: width 0.3s ease;
+    }
+    .step-count { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .q-header { margin-bottom: 22px; }
+    .q-icon-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px; height: 44px;
+      background: var(--bg-white);
+      border: 2px solid var(--ink-black);
+      box-shadow: var(--shadow-hard-sm);
+      margin-bottom: 12px;
+    }
+    .q-title {
+      font-size: clamp(21px, 3vw, 27px);
+      font-weight: 900;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+      margin-bottom: 6px;
+    }
+    .q-sub { font-size: 14px; color: var(--ink-gray); }
+
+    /* Path Cards (Step 0) */
+    .path-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .path-card {
+      background: var(--bg-white);
+      border: 2px solid var(--ink-black);
+      box-shadow: var(--shadow-hard);
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s;
+      border-radius: 14px;
+    }
+    .path-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--ink-black);
+    }
+    .path-card.analog:hover { background: #FFFBEB; }
+    .path-card.digital:hover { background: #EFF6FF; }
+    .path-card.total:hover { background: #F0FDF4; }
+    .path-icon {
+      width: 56px; height: 56px; flex-shrink: 0;
+      border: 1.5px solid var(--ink-black);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg-paper);
+    }
+    .path-card.analog .path-icon { background: #FDE68A; }
+    .path-card.digital .path-icon { background: #DBEAFE; }
+    .path-card.total .path-icon { background: #DCFCE7; }
+    .path-info { flex: 1; }
+    .path-tag {
+      display: inline-block;
+      font-size: 11px; font-weight: 800;
+      padding: 2px 8px;
+      border: 1px solid var(--ink-black);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: var(--bg-white);
+    }
+    .path-name { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+    .path-desc { font-size: 13px; color: var(--ink-gray); line-height: 1.45; }
+    .path-arrow { font-size: 20px; font-weight: 900; }
+
+    /* Option List (29CM Rounded Pill Cards) */
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .opt-btn {
+      width: 100%;
+      background: var(--bg-white);
+      border: 1.5px solid var(--ink-black);
+      box-shadow: 3px 3px 0px var(--ink-black);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .opt-btn:hover {
+      background: #FFF7F3;
+      border-color: var(--accent-orange);
+      box-shadow: 3px 3px 0px var(--accent-orange);
+      transform: translateX(3px);
+    }
+    .opt-btn.selected {
+      background: #FFF1EB;
+      border-color: var(--accent-orange);
+      box-shadow: 3px 3px 0px var(--accent-orange);
+    }
+    .opt-icon {
+      width: 42px; height: 42px; flex-shrink: 0;
+      background: var(--bg-paper);
+      border: 1.5px solid var(--ink-black);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .opt-text { flex: 1; }
+    .opt-main { font-size: 15.5px; font-weight: 800; color: var(--ink-black); margin-bottom: 3px; word-break: keep-all; }
+    .opt-sub { font-size: 12.5px; color: var(--ink-gray); line-height: 1.4; }
+
+    .quiz-nav {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-back {
+      background: transparent;
+      border: 1.5px solid var(--ink-black);
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-back:hover { background: var(--ink-black); color: var(--bg-white); }
+
+    /* ══════════════════════════════════════════
+       SCREEN 3: RESULT (29CM Editorial 2-Column Showcase)
+    ══════════════════════════════════════════ */
+    .result-wrap { padding: 30px 30px 38px; }
+
+    /* Top Result Hero (2-Column Editorial Card) */
+    .result-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      background: var(--bg-white);
+      border: 2px solid var(--ink-black);
+      box-shadow: var(--shadow-hard);
+      padding: 26px;
+      margin-bottom: 28px;
+      align-items: center;
+    }
+
+    .visual-showcase {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--ink-black);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 270px;
+    }
+    .mood-code-chip {
+      position: absolute;
+      top: 12px; left: 12px;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border: 1.5px solid var(--ink-black);
+      background: var(--accent-yellow);
+      letter-spacing: 0.05em;
+    }
+    .mood-svg-stage {
+      width: 175px; height: 175px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mood-svg-stage svg { width: 100%; height: 100%; }
+    .palette-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      background: var(--bg-white);
+      border: 1.5px solid var(--ink-black);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .swatch {
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-black);
+    }
+    .palette-label { font-size: 11px; font-weight: 800; color: var(--ink-gray); }
+
+    .result-copy-col { display: flex; flex-direction: column; }
+    .res-eyebrow {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-orange);
+      margin-bottom: 6px;
+    }
+    .res-type-name {
+      font-size: clamp(24px, 3.3vw, 31px);
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+    .res-desc {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink-gray);
+      margin-bottom: 16px;
+      word-break: keep-all;
+    }
+    .res-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .res-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      background: var(--bg-paper);
+      border: 1px solid var(--ink-black);
+      border-radius: 999px;
+    }
+
+    .solution-prescription {
+      background: #FFF9EB;
+      border: 1.5px solid var(--ink-black);
+      border-left: 5px solid var(--accent-orange);
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-black);
+      word-break: keep-all;
+    }
+    .solution-prescription strong {
+      display: block;
+      font-size: 11.5px;
+      color: var(--accent-orange);
+      margin-bottom: 3px;
+      letter-spacing: 0.03em;
+    }
+
+    /* Bottom Recommendation Header & Zone Filter Tabs */
+    .rec-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .rec-title-group h3 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 3px;
+    }
+    .rec-title-group p { font-size: 13px; color: var(--ink-gray); }
+
+    .zone-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-white);
+      padding: 4px;
+      border: 1.5px solid var(--ink-black);
+    }
+    .zone-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--ink-gray);
+      transition: all 0.12s;
+    }
+    .zone-tab.active {
+      background: var(--ink-black);
+      color: var(--bg-white);
+    }
+
+    /* Product Cards Grid (with Thumbnail Image Slot) */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .prod-card {
+      background: var(--bg-white);
+      border: 1.5px solid var(--ink-black);
+      box-shadow: var(--shadow-hard-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.15s;
+    }
+    .prod-card:hover { transform: translateY(-2px); }
+
+    .prod-thumb-box {
+      position: relative;
+      height: 155px;
+      background: #F7F5F0;
+      border-bottom: 1.5px solid var(--ink-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: hidden;
+    }
+    .prod-thumb-box img {
+      max-width: 82%;
+      max-height: 122px;
+      object-fit: contain;
+      transition: transform 0.25s ease;
+    }
+    .prod-card:hover .prod-thumb-box img { transform: scale(1.04); }
+
+    .zone-pill {
+      position: absolute;
+      top: 10px; left: 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border: 1.5px solid var(--ink-black);
+      background: var(--bg-white);
+    }
+    .zone-pill.analog { background: var(--accent-yellow); }
+    .zone-pill.digital { background: #DBEAFE; color: var(--accent-blue); }
+
+    .rental-badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      background: var(--ink-black);
+      color: var(--bg-white);
+    }
+
+    .prod-body { padding: 15px 16px 16px; flex: 1; display: flex; flex-direction: column; }
+    .prod-brand {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .prod-name {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink-black);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .prod-reason {
+      font-size: 13px;
+      color: var(--ink-gray);
+      line-height: 1.5;
+      margin-bottom: 10px;
+      flex: 1;
+      word-break: keep-all;
+    }
+    .prod-tip {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-black);
+      background: var(--bg-paper);
+      padding: 6px 9px;
+      border-left: 3px solid var(--ink-black);
+    }
+
+    /* Bottom Action Footer */
+    .result-footer {
+      background: var(--bg-white);
+      border: 2px solid var(--ink-black);
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .staff-guide {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-gray);
+    }
+    .staff-guide strong { color: var(--ink-black); font-weight: 800; }
+    .footer-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-outline {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--ink-black);
+      box-shadow: var(--shadow-hard-sm);
+      padding: 11px 18px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .btn-outline:hover { background: var(--accent-yellow); }
+    .btn-restart {
+      background: var(--ink-black);
+      color: var(--bg-white);
+      border: 1.5px solid var(--ink-black);
+      box-shadow: var(--shadow-hard-sm);
+      padding: 11px 20px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-restart:hover { background: var(--accent-orange); }
+
+    /* ── Rental Modal ── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 20, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-paper);
+      border: 2px solid var(--ink-black);
+      box-shadow: 8px 8px 0px var(--ink-black);
+      max-width: 580px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--ink-black);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-head h4 { font-size: 18px; font-weight: 900; }
+    .rental-list { display: flex; flex-direction: column; gap: 10px; }
+    .rental-row {
+      background: var(--bg-white);
+      border: 1.5px solid var(--ink-black);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .rental-row strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .rental-row span { font-size: 12px; color: var(--ink-gray); }
+
+    @media (max-width: 760px) {
+      .result-hero-grid { grid-template-columns: 1fr; }
+      .product-grid { grid-template-columns: 1fr; }
+      .collage-stage { height: 165px; }
+      .c-card { width: 96px; height: 116px; }
+      .intro-wrap, .quiz-wrap, .result-wrap { padding: 22px 18px 28px; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="app-shell">
-  <!-- 상단 매거진 헤더 -->
-  <header class="top-header">
-    <div class="header-logo">
-      <span class="logo-dot"></span>
-      <span>ANALOG &amp; DIGITAL ARCHIVE</span>
+<div class="app-frame">
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="brand-tag">
+      <span class="brand-dot"></span>
+      <span>TWO LENSES, ONE TASTE · SAEKI P&amp;C</span>
     </div>
-    <button class="reset-pill-btn" onclick="resetAll()">↺ 처음부터</button>
+    <div class="top-controls">
+      <span class="idle-timer" id="idleTimer" title="미사용 시 자동 초기화">90s</span>
+      <button class="btn-mini" onclick="openRentalModal()">현장 대여 품목</button>
+      <button class="btn-mini" onclick="resetAll()">처음으로</button>
+    </div>
   </header>
 
-  <!-- ================= SCREEN 1: 인트로 + 닉네임 ================= -->
+  <!-- ══════════════════════════════════════════
+       SCREEN 1: INTRO
+  ══════════════════════════════════════════ -->
   <section id="screen-intro" class="screen active">
-    <div class="intro-container">
-      <div>
-        <div class="issue-tag">THE HYUNDAI SEOUL · PHOTO CURATION</div>
-        <h1 class="intro-headline">
-          내 카메라 롤 속,<br>
-          <span class="highlight">진짜 내 사진 취향</span>은<br>
-          어떤 모습일까?
-        </h1>
-        <p class="intro-subcopy">
-          필름 한 롤의 설렘부터 디지털 장비의 정교함까지.<br>
-          나만의 촬영 습관과 고민을 체크하고,<br>
-          현장에서 바로 만져보고 대여할 수 있는 장비를 추천받아 보세요!
-        </p>
+    <div class="intro-wrap">
+      <!-- 29CM Editorial Collage Stage -->
+      <div class="collage-stage">
+        <div class="sticker-badge st-analog">ANALOG FILM</div>
+        <div class="sticker-badge st-popup">THE HYUNDAI SEOUL</div>
+        <div class="sticker-badge st-digital">DIGITAL FRAME</div>
 
-        <div class="intro-collage-box">
-          <div class="tape-strip"></div>
-          <svg viewBox="0 0 600 195" width="100%" xmlns="http://www.w3.org/2000/svg">
-            <rect width="600" height="195" rx="12" fill="#FAF8F5"/>
-            <g transform="translate(26, 18) rotate(-3)">
-              <rect width="165" height="145" rx="8" fill="#191919"/>
-              <rect x="12" y="22" width="141" height="100" rx="4" fill="#F5B800"/>
-              <circle cx="82" cy="72" r="27" fill="#FFFDF7"/>
-              <text x="82" y="77" text-anchor="middle" font-size="12" font-weight="900" fill="#191919">35mm FILM</text>
-              <rect x="16" y="7" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="42" y="7" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="68" y="7" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="94" y="7" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="120" y="7" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="144" y="7" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="16" y="130" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="42" y="130" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="68" y="130" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="94" y="130" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="120" y="130" width="12" height="7" rx="2" fill="#FAF8F5"/>
-              <rect x="144" y="130" width="12" height="7" rx="2" fill="#FAF8F5"/>
-            </g>
-            <g transform="translate(215, 26)">
-              <rect x="10" y="24" width="150" height="102" rx="16" fill="#FFFFFF" stroke="#191919" stroke-width="3"/>
-              <rect x="35" y="11" width="44" height="14" rx="4" fill="#FF5A26" stroke="#191919" stroke-width="2.5"/>
-              <circle cx="85" cy="75" r="35" fill="#2563EB" stroke="#191919" stroke-width="3"/>
-              <circle cx="85" cy="75" r="19" fill="#191919"/>
-              <circle cx="77" cy="67" r="6" fill="#FFFFFF" opacity="0.8"/>
-              <rect x="130" y="36" width="18" height="10" rx="2" fill="#F5B800" stroke="#191919" stroke-width="2"/>
-            </g>
-            <g transform="translate(415, 20) rotate(4)">
-              <rect width="155" height="152" rx="6" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-              <rect x="14" y="14" width="127" height="100" fill="#DBEAFE" stroke="#191919" stroke-width="1.5"/>
-              <path d="M14,90 L55,52 L92,84 L115,64 L141,90 L141,114 L14,114 Z" fill="#10B981"/>
-              <circle cx="110" cy="38" r="13" fill="#F5B800"/>
-              <text x="77" y="136" text-anchor="middle" font-size="12.5" font-weight="800" fill="#191919">#MY_PHOTO_MOOD</text>
-            </g>
-          </svg>
+        <div class="collage-cards">
+          <div class="c-card">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="14" y="12" width="28" height="40" rx="3" fill="#FFD233" stroke="#141414" stroke-width="2.5"/>
+              <rect x="20" y="7" width="16" height="5" fill="#141414"/>
+              <path d="M42 20H54V42H42" fill="#FFFBEB" stroke="#141414" stroke-width="2.5"/>
+              <line x1="20" y1="22" x2="36" y2="22" stroke="#141414" stroke-width="2.5"/>
+              <line x1="20" y1="30" x2="36" y2="30" stroke="#141414" stroke-width="2.5"/>
+            </svg>
+            <span>35MM ROLL</span>
+          </div>
+          <div class="c-card">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="18" width="48" height="32" rx="5" fill="#141414"/>
+              <circle cx="34" cy="34" r="11" fill="#DBEAFE" stroke="#FFFFFF" stroke-width="2.5"/>
+              <circle cx="34" cy="34" r="5" fill="#1D4ED8"/>
+              <rect x="14" y="23" width="7" height="4" rx="1" fill="#FFD233"/>
+            </svg>
+            <span>COMPACT &amp; LENS</span>
+          </div>
+          <div class="c-card">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="16" y="14" width="32" height="36" rx="4" fill="#FF4800" stroke="#141414" stroke-width="2.5"/>
+              <circle cx="32" cy="30" r="9" fill="#FFF" stroke="#141414" stroke-width="2"/>
+              <path d="M24 44H40" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span>POCKET LIGHT</span>
+          </div>
         </div>
       </div>
 
-      <div>
-        <!-- 참가자 닉네임 입력 -->
-        <div class="nickname-box">
-          <span class="nickname-label">✏️ 나의 닉네임</span>
-          <input
-            type="text"
-            id="user-nickname-input"
-            class="nickname-input"
-            maxlength="12"
-            placeholder="이름 또는 닉네임 입력 (예: 찰리)"
-          />
-        </div>
+      <div class="intro-copy">
+        <div class="eyebrow">PHOTO MOOD CURATION TEST</div>
+        <h1 class="intro-title">나는 어떤 무드로<br><mark>순간을 기록하는 사람</mark>일까요?</h1>
+        <p class="intro-desc">
+          아날로그 필름 한 롤의 감성부터 디지털 렌즈·조명의 선명한 톤까지.<br>
+          7가지 질문으로 내 사진 취향과 팝업스토어 맞춤 추천 아이템을 찾아보세요.
+        </p>
+      </div>
 
-        <button class="cta-main-btn" onclick="goToInterestSelect()">
-          <span>내 사진 취향 알아보기</span>
-          <span>➔</span>
+      <!-- Optional Nickname Input -->
+      <div class="nickname-box">
+        <div class="nickname-label">
+          <span>결과 카드에 들어갈 닉네임</span>
+          <span class="opt">미입력 시 '기록가'로 자동 표시</span>
+        </div>
+        <input
+          type="text"
+          id="nicknameInput"
+          class="nickname-input"
+          maxlength="10"
+          placeholder="예: 영등포포토, 필름러버 (최대 10자)"
+          onkeydown="if(event.key==='Enter') startFlow()"
+        />
+      </div>
+
+      <div class="cta-center">
+        <button class="btn-primary" onclick="startFlow()">
+          <span>나의 사진 취향 찾기 시작</span>
+          <span>→</span>
         </button>
       </div>
-    </div>
-  </section>
 
-  <!-- ================= SCREEN 2: 어떤 방식의 사진 취향을 찾고 싶은지 선택 ================= -->
-  <section id="screen-category" class="screen">
-    <div class="category-container">
-      <div>
-        <div class="cat-step-pill">EXPLORE DIRECTION</div>
-        <h2 class="cat-headline">
-          어떤 방식의 사진 취향을<br>
-          찾아보고 싶으신가요?
-        </h2>
-        <p class="cat-sub">아직 정하지 못했어도 괜찮아요. 지금 마음이 끌리는 탐색 방향을 골라주세요.</p>
-
-        <div class="cat-card-list">
-          <button class="cat-select-card analog-hover" onclick="selectCategory('ANALOG')">
-            <div class="cat-card-left">
-              <div class="cat-icon-box analog">🎞️</div>
-              <div>
-                <span class="cat-badge-tag">ANALOG MOOD</span>
-                <div class="cat-card-title">아날로그 · 필름 감성 찾기</div>
-                <div class="cat-card-desc">필름 한 롤의 색감, 하프·일회용 카메라의 설렘이 궁금해요</div>
-              </div>
-            </div>
-            <span class="cat-arrow">➔</span>
-          </button>
-
-          <button class="cat-select-card digital-hover" onclick="selectCategory('DIGITAL')">
-            <div class="cat-card-left">
-              <div class="cat-icon-box digital">📷</div>
-              <div>
-                <span class="cat-badge-tag">DIGITAL MOOD</span>
-                <div class="cat-card-title">디지털 · 장비 무드 찾기</div>
-                <div class="cat-card-desc">선명한 화질, 단렌즈 심도, 조명 세팅으로 내 톤을 찾고 싶어요</div>
-              </div>
-            </div>
-            <span class="cat-arrow">➔</span>
-          </button>
-
-          <button class="cat-select-card total-hover" onclick="selectCategory('TOTAL')">
-            <div class="cat-card-left">
-              <div class="cat-icon-box total">✨</div>
-              <div>
-                <span class="cat-badge-tag">ANALOG + DIGITAL</span>
-                <div class="cat-card-title">아날로그 &amp; 디지털 모두 탐색하기</div>
-                <div class="cat-card-desc">스마트폰 스냅부터 필름·미러리스까지 내 취향에 맞는 걸 추천받을래요</div>
-              </div>
-            </div>
-            <span class="cat-arrow">➔</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="back-row">
-        <button class="prev-pill-btn" onclick="showScreen('screen-intro')">← 처음으로</button>
+      <div class="intro-meta-strip">
+        <span>⏱ 소요시간 약 40초</span>
+        <span>🎞️ 아날로그 · 디지털 경로별 맞춤 문항</span>
+        <span>🛍️ 세기몰 베스트 &amp; 현장 체험 장비 매칭</span>
       </div>
     </div>
   </section>
 
-  <!-- ================= SCREEN 3: 7문항 × 4선택지 취향 질문 화면 ================= -->
+  <!-- ══════════════════════════════════════════
+       SCREEN 2: PATH SELECTION & QUIZ
+  ══════════════════════════════════════════ -->
   <section id="screen-quiz" class="screen">
-    <div class="quiz-container">
-      <div>
-        <div class="quiz-progress-header">
-          <div class="step-counter-row">
-            <span class="step-badge" id="q-step-badge">01 / 07</span>
-            <span id="q-category-label" style="color: var(--ink-gray);">촬영 습관</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-bar" id="progress-bar"></div>
-          </div>
+    <div class="quiz-wrap">
+      <div class="progress-header">
+        <span class="step-badge" id="stepBadge">STEP 00</span>
+        <span class="path-pill-tag" id="pathPillTag" style="display:none;"></span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
         </div>
-
-        <div class="q-illustration-tag" id="q-emoji">📸</div>
-        <h2 class="q-title" id="q-title">질문 제목</h2>
-        <p class="q-hint" id="q-hint">가장 공감되는 선택지를 골라주세요.</p>
-
-        <div class="choice-stack" id="choice-stack"></div>
+        <span class="step-count" id="stepCount">0 / 7</span>
       </div>
 
-      <div class="back-row">
-        <button class="prev-pill-btn" onclick="goPrevQuestion()">← 이전 질문</button>
+      <!-- Step 0: Exploration Direction -->
+      <div id="step-path-select">
+        <div class="q-header">
+          <div class="q-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+            </svg>
+          </div>
+          <h2 class="q-title">오늘 팝업에서 어떤 방향을 먼저 찾아보고 싶으신가요?</h2>
+          <p class="q-sub">선택하신 탐색 방향에 맞춰 후반부(6~7번) 질문과 추천 가이드가 달라집니다.</p>
+        </div>
+
+        <div class="path-grid">
+          <button class="path-card analog" onclick="selectPath('ANALOG')">
+            <div class="path-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/>
+                <line x1="2" y1="9" x2="7" y2="9"/><line x1="2" y1="15" x2="7" y2="15"/><line x1="17" y1="9" x2="22" y2="9"/><line x1="17" y1="15" x2="22" y2="15"/>
+              </svg>
+            </div>
+            <div class="path-info">
+              <span class="path-tag">ANALOG MOOD</span>
+              <div class="path-name">아날로그 · 필름 감성 찾기</div>
+              <div class="path-desc">필름 한 롤의 입자·빛번짐과 하프·일회용 카메라의 설렘을 중심으로 탐색해요</div>
+            </div>
+            <span class="path-arrow">→</span>
+          </button>
+
+          <button class="path-card digital" onclick="selectPath('DIGITAL')">
+            <div class="path-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </div>
+            <div class="path-info">
+              <span class="path-tag">DIGITAL MOOD</span>
+              <div class="path-name">디지털 · 장비 무드 찾기</div>
+              <div class="path-desc">선명한 화질, 단렌즈 심도, 저조도·조명 세팅으로 나만의 디지털 톤을 찾아요</div>
+            </div>
+            <span class="path-arrow">→</span>
+          </button>
+
+          <button class="path-card total" onclick="selectPath('TOTAL')">
+            <div class="path-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+              </svg>
+            </div>
+            <div class="path-info">
+              <span class="path-tag">ANALOG + DIGITAL</span>
+              <div class="path-name">아날로그 &amp; 디지털 모두 탐색</div>
+              <div class="path-desc">필름 감성과 디지털 장비 세팅을 균형 있게 비교하며 양쪽 존을 함께 추천받아요</div>
+            </div>
+            <span class="path-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="quiz-nav">
+          <button class="btn-back" onclick="resetAll()">← 시작 화면으로</button>
+        </div>
+      </div>
+
+      <!-- Step 1~7: Questions -->
+      <div id="step-question" style="display:none;">
+        <div class="q-header">
+          <div class="q-icon-box" id="qIconBox"></div>
+          <h2 class="q-title" id="qTitle"></h2>
+          <p class="q-sub" id="qSub"></p>
+        </div>
+
+        <div class="options-list" id="optionsList"></div>
+
+        <div class="quiz-nav">
+          <button class="btn-back" onclick="prevQuestion()">← 이전 질문</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= SCREEN 4: 29CM 스타일 2단 섹션 결과 화면 ================= -->
+  <!-- ══════════════════════════════════════════
+       SCREEN 3: RESULT
+  ══════════════════════════════════════════ -->
   <section id="screen-result" class="screen">
-    <div class="result-wrapper">
-
-      <!-- [SECTION 01] 첫 시선: 닉네임 기반 결과물 + 콜라주 그래픽 대형 쇼케이스 -->
-      <div class="result-hero-section" id="res-hero-bg">
-        <div class="result-eyebrow" id="res-eyebrow">당신의 사진 취향은?</div>
-
-        <h1 class="result-big-title" id="res-big-title">햇살 머금은 일상 수집가</h1>
-        <p class="result-one-liner" id="res-one-liner">“남들이 지나치는 빛의 온도를 수집하는 로맨티스트”</p>
-
-        <div class="collage-art-frame">
-          <div class="tape-strip"></div>
-          <div class="collage-svg-stage" id="res-collage-stage"></div>
-          <div class="collage-tags" id="res-tags"></div>
+    <div class="result-wrap">
+      <!-- 2-Column Editorial Hero -->
+      <div class="result-hero-grid">
+        <div class="visual-showcase" id="visualShowcase">
+          <div class="mood-code-chip" id="resCodeChip">MOOD #01</div>
+          <div class="mood-svg-stage" id="resSvgStage"></div>
+          <div class="palette-bar" id="resPaletteBar"></div>
         </div>
 
-        <p class="result-story-desc" id="res-story-desc"></p>
-
-        <!-- Q6 아쉬웠던 순간에 대한 맞춤 솔루션 처방 -->
-        <div class="solution-pill-box" id="res-pain-solution"></div>
-
-        <button class="scroll-down-cta" onclick="scrollToRecommend()">
-          <span>↓ 그런 당신에게 추천하는 아이템 보기</span>
-        </button>
-      </div>
-
-      <!-- [SECTION 02] 스크롤 하단 섹션: "그런 당신에게 추천할게요" + 실제 제품 사진 썸네일 -->
-      <div class="recommend-section" id="recommend-anchor">
-        <h2 class="rec-section-title" id="rec-section-title">그런 당신에게 추천할게요</h2>
-        <p class="rec-section-sub">
-          지금 팝업 현장에서 직접 만져보고,<br>
-          대여까지 가능한 맞춤형 아날로그 &amp; 디지털 아이템이에요.
-        </p>
-
-        <div class="zone-filter-tabs">
-          <button class="zone-tab-btn active" id="tab-ALL" onclick="filterZone('ALL')">전체 추천 (4)</button>
-          <button class="zone-tab-btn" id="tab-ANALOG" onclick="filterZone('ANALOG')">🎞️ 아날로그 존</button>
-          <button class="zone-tab-btn" id="tab-DIGITAL" onclick="filterZone('DIGITAL')">📷 디지털 존</button>
-        </div>
-
-        <!-- 실제 제품 사진 썸네일 카드 그리드 -->
-        <div class="product-visual-grid" id="product-visual-grid"></div>
-
-        <div class="curator-ticket-box">
-          <div class="curator-quote">“여러분의 취향에 맞는 제품을 큐레이터에게 상세히 문의해보세요”</div>
-          <div class="curator-guide">
-            현장 <strong>아날로그 Bar · 디지털 Bar</strong> 스태프에게 이 화면을 보여주시면<br>
-            실물 시연부터 현장 대여 안내까지 친절하게 도와드려요.
+        <div class="result-copy-col">
+          <div class="res-eyebrow" id="resEyebrow">기록가님의 사진 취향은?</div>
+          <h2 class="res-type-name" id="resTypeName">유형 이름</h2>
+          <p class="res-desc" id="resDesc">유형 설명</p>
+          <div class="res-tags" id="resTags"></div>
+          <div class="solution-prescription" id="resSolutionBox">
+            <strong>💡 맞춤 촬영 고민 처방</strong>
+            <span id="resSolutionText"></span>
           </div>
         </div>
+      </div>
 
-        <div class="result-bottom-btns">
-          <button class="outline-btn" onclick="backToLastQuestion()">← 마지막 질문 수정</button>
-          <button class="outline-btn" onclick="resetAll()">처음부터 다시하기 ↺</button>
+      <!-- Recommendation Section -->
+      <div class="rec-section-head">
+        <div class="rec-title-group">
+          <h3 id="recHeadline">그런 기록가님에게 추천할게요</h3>
+          <p>오늘 팝업스토어에서 직접 만져보고 대여·구매할 수 있는 취향 매칭 아이템</p>
+        </div>
+        <div class="zone-tabs" id="zoneTabs">
+          <button class="zone-tab active" data-zone="ALL" onclick="filterZone('ALL')">전체 추천</button>
+          <button class="zone-tab" data-zone="ANALOG" onclick="filterZone('ANALOG')">아날로그 존</button>
+          <button class="zone-tab" data-zone="DIGITAL" onclick="filterZone('DIGITAL')">디지털 존</button>
         </div>
       </div>
 
+      <div class="product-grid" id="productGrid"></div>
+
+      <!-- Footer Guide -->
+      <div class="result-footer">
+        <div class="staff-guide">
+          <strong>📍 현장 아날로그 Bar · 디지털 Bar 스태프에게 이 화면을 보여주세요!</strong><br>
+          추천 필름의 실제 작례 비교와 렌즈·조명 시연을 바로 도와드립니다.
+        </div>
+        <div class="footer-btns">
+          <button class="btn-outline" onclick="openRentalModal()">현장 대여 가능 품목 보기</button>
+          <button class="btn-restart" onclick="resetAll()">다시 테스트하기 ↻</button>
+        </div>
+      </div>
     </div>
   </section>
+</div>
 
-  <!-- 하단 푸터 -->
-  <footer class="bottom-footer">
-    <span>SAEKI P&amp;C · THE HYUNDAI SEOUL</span>
-    <span id="idle-timer-text"></span>
-  </footer>
+<!-- Rental Modal -->
+<div class="modal-backdrop" id="rentalModal" onclick="if(event.target===this) closeRentalModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h4>📷 팝업스토어 현장 대여 · 체험 가능 품목</h4>
+      <button class="btn-mini" onclick="closeRentalModal()">닫기 ✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--ink-gray); margin-bottom:14px; line-height:1.5;">
+      신분증 지참 시 팝업존 내 체험 및 지정 구역 대여가 가능합니다. (상세 조건은 각 Bar 스태프에게 문의해주세요)
+    </p>
+    <div class="rental-list" id="rentalList"></div>
+  </div>
 </div>
 
 <script>
-/**
- * ============================================================================
- * [현장 운영자 설정 영역]
- * 1. RENTAL_ITEMS: 현장 대여 가능한 품목 키워드 (자동으로 '현장 대여 가능' 뱃지 표시)
- * 2. PRODUCT_IMAGES: 세기몰(saeki.co.kr) 실제 제품 썸네일 URL 교체 슬롯
- *    -> 추후 확정된 제품의 세기몰 이미지 URL을 따옴표 안에 넣으면 즉시 실사 반영됩니다.
- * ============================================================================
- */
-const RENTAL_ITEMS = [
-  "PENTAX 17", "SIGMA BF", "RICOH GR IV", "35mm F2", "45mm F2.8",
-  "50mm F1.2", "35mm F1.2", "24mm F2", "20-60mm", "17mm F4",
-  "Pocket Flash", "FIVERAY"
-];
-
-// 세기몰 제품별 실제 썸네일 이미지 경로 (미연결 시에도 깔끔한 제품 실루엣/렌더링 자동 폴백)
-function makeFallbackProductPhoto(label, subLabel, bgAccent) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">
-    <rect width="320" height="220" fill="#FFFFFF"/>
-    <circle cx="160" cy="105" r="68" fill="${bgAccent}" opacity="0.25"/>
-    <rect x="85" y="55" width="150" height="95" rx="14" fill="#1F2937"/>
-    <rect x="85" y="55" width="150" height="20" rx="6" fill="#D1D5DB"/>
-    <circle cx="165" cy="106" r="32" fill="#111827" stroke="#9CA3AF" stroke-width="4"/>
-    <circle cx="165" cy="106" r="18" fill="#2563EB" opacity="0.75"/>
-    <circle cx="158" cy="99" r="5" fill="#FFFFFF" opacity="0.85"/>
-    <text x="160" y="178" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#111827">${label}</text>
-    <text x="160" y="196" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="600" fill="#6B7280">${subLabel}</text>
-  </svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
-const PRODUCT_CATALOG_IMAGES = {
-  KODAK_GOLD: {
-    // 추후 세기몰 코닥 골드 200 썸네일 URL 입력 가능
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK GOLD 200", "SAEKI MALL · ANALOG FILM", "#F5B800")
-  },
-  PENTAX_17: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("PENTAX 17 HALF-FRAME", "SAEKI MALL · FILM CAMERA", "#FF5A26")
-  },
-  RICOH_GR: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("RICOH GR IV SNAP", "SAEKI MALL · COMPACT DIGITAL", "#2563EB")
-  },
-  SIGMA_45: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA 45mm F2.8 DG", "SAEKI MALL · I-SERIES LENS", "#10B981")
-  },
-  CINESTILL_800T: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("CINESTILL 800T / 400D", "SAEKI MALL · CINEMA FILM", "#EF4444")
-  },
-  KODAK_PORTRA: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK PORTRA 400 / 800", "SAEKI MALL · PRO COLOR FILM", "#F59E0B")
-  },
-  SIGMA_ART_35: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA 35mm / 50mm F1.2", "SAEKI MALL · ART LENS", "#3B82F6")
-  },
-  HARLOWE_LIGHT: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("HARLOWE & ZHIYUN LIGHT", "SAEKI MALL · STUDIO LED", "#FACC15")
-  },
-  ILFORD_HP5: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("ILFORD HP5 PLUS 400", "SAEKI MALL · B&W FILM", "#6B7280")
-  },
-  SIGMA_BF: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA BF FULL-FRAME", "SAEKI MALL · DIGITAL BODY", "#111827")
-  },
-  SIGMA_24: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA 24mm F2 & GITZO", "SAEKI MALL · WIDE & TRIPOD", "#4B5563")
-  },
-  KODAK_EKTAR: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK EKTAR 100", "SAEKI MALL · VIVID FILM", "#0284C7")
-  },
-  KODAK_FUNSAVER: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK FUNSAVER", "SAEKI MALL · SINGLE USE", "#F5B800")
-  },
-  SIGMA_ZOOM: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA 17mm F4 / 20-60mm", "SAEKI MALL · TRAVEL LENS", "#0EA5E9")
-  },
-  MANFROTTO_BAG: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("MANFROTTO & BAG", "SAEKI MALL · TRAVEL GEAR", "#10B981")
-  },
-  JOBY_GRIP: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("JOBY CREATOR KIT", "SAEKI MALL · VLOG ACCESSORY", "#EF4444")
-  }
-};
-
-function getProductImgSrc(key) {
-  const entry = PRODUCT_CATALOG_IMAGES[key];
-  if (!entry) return makeFallbackProductPhoto("SAEKI CURATION", "THE HYUNDAI SEOUL", "#F5B800");
-  return entry.imgUrl && entry.imgUrl.trim() !== "" ? entry.imgUrl : entry.fallback;
-}
-
-// 6가지 취향 무드 데이터 (단정 짓지 않는 폭넓은 무드 해설)
-const PERSONA_DATA = {
-  WARM: {
-    bgTint: "#FFF6E5",
-    title: "빛의 온도를 담는 일상 수집가",
-    oneLiner: "“스쳐 지나가는 평범한 하루 속에서 다정한 빛의 결을 발견하는 기록가”",
-    tags: ["#빛의온도", "#다정한일상스냅", "#부드러운색감", "#자연스러운시선"],
-    story: "거창한 연출보다 내가 머무는 공간의 공기, 창가로 스며드는 아침과 오후의 부드러운 빛, 소중한 사람과 반려동물의 자연스러운 표정을 기록할 때 가장 마음이 움직이는 타입이에요. 오래 꺼내 보아도 질리지 않는 편안하고 따뜻한 톤이 잘 어울려요.",
-    collageSvg: `<svg viewBox="0 0 500 220" width="100%" xmlns="http://www.w3.org/2000/svg">
-      <rect width="500" height="220" fill="#FFFBEB"/>
-      <circle cx="380" cy="60" r="52" fill="#FDE68A"/>
-      <g transform="translate(36, 22) rotate(-4)">
-        <rect width="180" height="170" rx="8" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="14" y="14" width="152" height="118" fill="#F59E0B"/>
-        <circle cx="120" cy="46" r="21" fill="#FEF3C7"/>
-        <path d="M14,106 Q75,82 166,110 L166,132 L14,132 Z" fill="#92400E"/>
-        <text x="90" y="153" text-anchor="middle" font-size="12.5" font-weight="900" fill="#191919">WARM LIGHT ARCHIVE</text>
-      </g>
-      <g transform="translate(245, 38) rotate(3)">
-        <rect width="215" height="142" rx="14" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="16" y="16" width="183" height="34" rx="8" fill="#FEF3C7" stroke="#191919" stroke-width="1.5"/>
-        <text x="107" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="#191919">DAILY LIGHT COLLECTOR</text>
-        <text x="20" y="75" font-size="12.5" font-weight="700" fill="#4B5563">• Tone: Soft Amber &amp; Natural</text>
-        <text x="20" y="96" font-size="12.5" font-weight="700" fill="#4B5563">• Vibe: Effortless &amp; Cozy Snap</text>
-        <rect x="18" y="110" width="84" height="22" rx="11" fill="#FF5A26"/>
-        <text x="60" y="125" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">TYPE 01</text>
-      </g>
-    </svg>`,
-    items: [
-      { zone: "ANALOG", cat: "컬러 필름", name: "KODAK Gold 200 & ColorPlus 200", imgKey: "KODAK_GOLD", note: "아침·오후 자연광의 부드러운 온도를 가장 포근하게 담아내요." },
-      { zone: "ANALOG", cat: "하프 필름카메라", name: "PENTAX 17 필름카메라", imgKey: "PENTAX_17", note: "한 롤로 72장을 찍을 수 있어 가벼운 산책 스냅에 제격이에요." },
-      { zone: "DIGITAL", cat: "콤팩트 스냅 바디", name: "RICOH GR IV (포지티브 필름 룩)", imgKey: "RICOH_GR", note: "주머니에서 1초 만에 꺼내 필름처럼 따뜻한 스냅을 남겨요." },
-      { zone: "DIGITAL", cat: "데일리 단렌즈", name: "SIGMA 45mm F2.8 DG 렌즈", imgKey: "SIGMA_45", note: "인물과 카페 테이블을 가장 자연스러운 시선으로 담아줘요." }
-    ]
-  },
-
-  CINEMA: {
-    bgTint: "#EEF2FF",
-    title: "밤과 조명을 읽는 시네마 디렉터",
-    oneLiner: "“어스름한 노을과 불 켜진 골목을 영화의 한 장면으로 만드는 연출가”",
-    tags: ["#영화같은한컷", "#빛과조명의대비", "#밤거리와노을", "#드라마틱무드"],
-    story: "낮의 평범한 풍경보다 해가 기울기 시작하는 매직아워, 실내의 은은한 조명, 밤거리에 번지는 불빛처럼 명암과 색채의 대비가 살아나는 순간에 강하게 끌리는 감각파예요. 한 장의 사진에 영화 같은 서사를 담고 싶어 해요.",
-    collageSvg: `<svg viewBox="0 0 500 220" width="100%" xmlns="http://www.w3.org/2000/svg">
-      <rect width="500" height="220" fill="#1E1B4B"/>
-      <circle cx="110" cy="65" r="45" fill="#FF5A26" opacity="0.85"/>
-      <circle cx="410" cy="165" r="55" fill="#3B82F6" opacity="0.6"/>
-      <g transform="translate(34, 20) rotate(-2)">
-        <rect width="205" height="170" rx="10" fill="#191919" stroke="#FFFFFF" stroke-width="2"/>
-        <rect x="14" y="22" width="177" height="122" rx="4" fill="#312E81"/>
-        <circle cx="72" cy="70" r="18" fill="#FF5A26"/>
-        <circle cx="135" cy="92" r="24" fill="#38BDF8" opacity="0.8"/>
-        <text x="102" y="134" text-anchor="middle" font-size="12" font-weight="900" fill="#FDE047">CINEMA SCENE 800T</text>
-      </g>
-      <g transform="translate(260, 40) rotate(3)">
-        <rect width="205" height="140" rx="14" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="16" y="16" width="173" height="32" rx="8" fill="#FF5A26"/>
-        <text x="102" y="37" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">CINEMATIC DIRECTOR</text>
-        <text x="18" y="74" font-size="12.5" font-weight="700" fill="#191919">• Highlight: Halation &amp; Bokeh</text>
-        <text x="18" y="95" font-size="12.5" font-weight="700" fill="#191919">• Vibe: Dusk, Neon &amp; Indoor Light</text>
-        <rect x="18" y="109" width="84" height="22" rx="11" fill="#191919"/>
-        <text x="60" y="124" text-anchor="middle" font-size="11" font-weight="900" fill="#F5B800">TYPE 02</text>
-      </g>
-    </svg>`,
-    items: [
-      { zone: "ANALOG", cat: "영화용 컬러 필름", name: "CINESTILL 800T & 400D", imgKey: "CINESTILL_800T", note: "불빛 주변에 붉게 번지는 몽환적인 할레이션 효과를 만들어요." },
-      { zone: "ANALOG", cat: "고감도 컬러 필름", name: "KODAK Portra 800 & 울트라맥스 400", imgKey: "KODAK_PORTRA", note: "노을과 어두운 실내에서도 깊은 색감과 입자를 살려줘요." },
-      { zone: "DIGITAL", cat: "대구경 단렌즈", name: "SIGMA 35mm F1.2 & 50mm F1.2 DG", imgKey: "SIGMA_ART_35", note: "밤의 보케와 영화 같은 얕은 심도를 완성하는 대표 렌즈예요." },
-      { zone: "DIGITAL", cat: "무드 포켓 조명", name: "HARLOWE & ZHIYUN FIVERAY 조명", imgKey: "HARLOWE_LIGHT", note: "어두운 실내에서도 피사체에 입체적인 빛을 더해줘요." }
-    ]
-  },
-
-  MONO: {
-    bgTint: "#F3F4F6",
-    title: "선과 그림자를 읽는 모노크롬 관찰자",
-    oneLiner: "“화려한 색을 덜어내고 피사체의 질감과 깊은 표정에 집중하는 아키비스트”",
-    tags: ["#빛과그림자", "#건축과질감", "#깊이있는흑백", "#차분한프레임"],
-    story: "색채가 빠진 자리에서 비로소 선명해지는 빛의 명암, 건축물의 단단한 선, 사물의 질감과 인물의 깊은 표정에 끌리는 차분한 시선의 소유자예요. 유행을 타지 않는 단단하고 밀도 높은 한 장을 남기고 싶어 해요.",
-    collageSvg: `<svg viewBox="0 0 500 220" width="100%" xmlns="http://www.w3.org/2000/svg">
-      <rect width="500" height="220" fill="#E5E7EB"/>
-      <g transform="translate(36, 20) rotate(-3)">
-        <rect width="185" height="172" rx="6" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="14" y="14" width="157" height="120" fill="#18181B"/>
-        <polygon points="14,134 95,34 171,134" fill="#52525B"/>
-        <polygon points="95,34 171,134 130,134" fill="#A1A1AA"/>
-        <circle cx="52" cy="46" r="15" fill="#FFFFFF"/>
-        <text x="92" y="155" text-anchor="middle" font-size="12.5" font-weight="900" fill="#191919">LIGHT &amp; SHADOW 400</text>
-      </g>
-      <g transform="translate(245, 38) rotate(2)">
-        <rect width="215" height="142" rx="14" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="16" y="16" width="183" height="34" rx="8" fill="#191919"/>
-        <text x="107" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">MONOCHROME OBSERVER</text>
-        <text x="20" y="75" font-size="12.5" font-weight="700" fill="#374151">• Grain: Classic Silver Halide</text>
-        <text x="20" y="96" font-size="12.5" font-weight="700" fill="#374151">• Focus: Form, Texture &amp; Gaze</text>
-        <rect x="18" y="110" width="84" height="22" rx="11" fill="#E5E7EB" stroke="#191919" stroke-width="1.5"/>
-        <text x="60" y="125" text-anchor="middle" font-size="11" font-weight="900" fill="#191919">TYPE 03</text>
-      </g>
-    </svg>`,
-    items: [
-      { zone: "ANALOG", cat: "정통 흑백 필름", name: "ILFORD HP5 PLUS 400 & KENTMERE 400", imgKey: "ILFORD_HP5", note: "풍부한 계조와 클래식한 은염 흑백 입자를 경험할 수 있어요." },
-      { zone: "ANALOG", cat: "하프 필름카메라", name: "PENTAX 17 필름카메라", imgKey: "PENTAX_17", note: "세로 프레임 구도로 건축물과 인물 포트레이트에 강해요." },
-      { zone: "DIGITAL", cat: "풀프레임 미니멀 바디", name: "SIGMA BF & RICOH GR IV", imgKey: "SIGMA_BF", note: "군더더기 없는 바디와 깊이 있는 흑백 톤을 구현해요." },
-      { zone: "DIGITAL", cat: "광각 · 지지대", name: "SIGMA 24mm F2 DG & GITZO 삼각대", imgKey: "SIGMA_24", note: "건축물의 정교한 선과 흔들림 없는 구도를 완성해요." }
-    ]
-  },
-
-  VIVID: {
-    bgTint: "#E0F2FE",
-    title: "생생한 컬러를 담는 비비드 트래블러",
-    oneLiner: "“맑은 오전의 공기와 탁 트인 풍경의 에너지를 선명하게 기록하는 탐험가”",
-    tags: ["#청량한컬러감", "#탁트인풍경", "#선명한디테일", "#여행아카이브"],
-    story: "상쾌한 오전의 햇살, 탁 트인 바다와 하늘, 낯선 여행지의 생생한 원색처럼 에너지가 넘치는 순간을 사랑해요. 눈으로 본 그날의 맑은 공기와 선명한 색채를 흐릿함 없이 또렷하게 남기고 싶어 하는 타입이에요.",
-    collageSvg: `<svg viewBox="0 0 500 220" width="100%" xmlns="http://www.w3.org/2000/svg">
-      <rect width="500" height="220" fill="#E0F2FE"/>
-      <g transform="translate(36, 20) rotate(-3)">
-        <rect width="185" height="172" rx="8" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="14" y="14" width="157" height="120" fill="#0284C7"/>
-        <circle cx="135" cy="44" r="17" fill="#FDE047"/>
-        <path d="M14,92 Q60,74 105,92 T171,92 L171,134 L14,134 Z" fill="#10B981"/>
-        <text x="92" y="155" text-anchor="middle" font-size="12.5" font-weight="900" fill="#191919">VIVID HORIZON 100</text>
-      </g>
-      <g transform="translate(245, 38) rotate(3)">
-        <rect width="215" height="142" rx="14" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="16" y="16" width="183" height="34" rx="8" fill="#2563EB"/>
-        <text x="107" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">VIVID TRAVELER</text>
-        <text x="20" y="75" font-size="12.5" font-weight="700" fill="#1E3A8A">• Palette: Crisp Blue &amp; Vivid</text>
-        <text x="20" y="96" font-size="12.5" font-weight="700" fill="#1E3A8A">• Vibe: Morning Light &amp; Ocean</text>
-        <rect x="18" y="110" width="84" height="22" rx="11" fill="#F5B800" stroke="#191919" stroke-width="1.5"/>
-        <text x="60" y="125" text-anchor="middle" font-size="11" font-weight="900" fill="#191919">TYPE 04</text>
-      </g>
-    </svg>`,
-    items: [
-      { zone: "ANALOG", cat: "고채도 컬러 필름", name: "KODAK Ektar 100 & LomoChrome 컬러", imgKey: "KODAK_EKTAR", note: "푸른 하늘과 바다, 여행지의 원색을 가장 선명하게 살려줘요." },
-      { zone: "ANALOG", cat: "일회용 카메라", name: "KODAK FunSaver & 방수 일회용", imgKey: "KODAK_FUNSAVER", note: "가방에 툭 넣고 떠나기 좋은 가벼운 여행 메이트예요." },
-      { zone: "DIGITAL", cat: "초광각 · 표준 줌렌즈", name: "SIGMA 17mm F4 & 20-60mm 렌즈", imgKey: "SIGMA_ZOOM", note: "광활한 풍경과 여행지의 디테일을 시원하게 담아내요." },
-      { zone: "DIGITAL", cat: "트래블 삼각대 · 가방", name: "MANFROTTO 트래블러 & 카메라 백팩", imgKey: "MANFROTTO_BAG", note: "장시간 이동에도 가볍고 안정적으로 장비를 보호해요." }
-    ]
-  },
-
-  CREATOR: {
-    bgTint: "#ECFDF5",
-    title: "감각을 콘텐츠로 엮는 비주얼 메이커",
-    oneLiner: "“사진과 영상을 넘나들며 나만의 세련된 피드와 릴스를 완성하는 크리에이터”",
-    tags: ["#릴스와브이로그", "#감각적피드", "#스마트세팅", "#올인원크리에이터"],
-    story: "정지된 사진 한 장뿐 아니라 움직이는 짧은 클립, 공간 리뷰, 데스크테리어와 카페 브이로그까지 다채로운 포맷으로 나를 표현하는 능동적인 메이커예요. 휴대성과 결과물 퀄리티를 동시에 만족시키는 스마트한 장비를 선호해요.",
-    collageSvg: `<svg viewBox="0 0 500 220" width="100%" xmlns="http://www.w3.org/2000/svg">
-      <rect width="500" height="220" fill="#ECFDF5"/>
-      <g transform="translate(36, 20) rotate(-2)">
-        <rect width="185" height="172" rx="16" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="16" y="16" width="153" height="110" rx="10" fill="#10B981"/>
-        <polygon points="82,52 82,88 114,70" fill="#FFFFFF"/>
-        <rect x="24" y="138" width="60" height="14" rx="7" fill="#FF5A26"/>
-        <text x="54" y="148" text-anchor="middle" font-size="9" font-weight="900" fill="#FFFFFF">● REC 4K</text>
-        <text x="132" y="149" text-anchor="middle" font-size="11" font-weight="900" fill="#191919">00:15 REELS</text>
-      </g>
-      <g transform="translate(245, 38) rotate(2)">
-        <rect width="215" height="142" rx="14" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="16" y="16" width="183" height="34" rx="8" fill="#059669"/>
-        <text x="107" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">VISUAL CREATOR</text>
-        <text x="20" y="75" font-size="12.5" font-weight="700" fill="#065F46">• Format: Photo + Vertical Clip</text>
-        <text x="20" y="96" font-size="12.5" font-weight="700" fill="#065F46">• Setup: Pocket Light &amp; Grip</text>
-        <rect x="18" y="110" width="84" height="22" rx="11" fill="#191919"/>
-        <text x="60" y="125" text-anchor="middle" font-size="11" font-weight="900" fill="#F5B800">TYPE 05</text>
-      </g>
-    </svg>`,
-    items: [
-      { zone: "DIGITAL", cat: "크리에이터 바디 · 렌즈", name: "SIGMA BF & 35mm F2 DG 렌즈", imgKey: "SIGMA_BF", note: "감각적인 디자인과 고화질 영상·스냅을 동시에 만족시켜요." },
-      { zone: "DIGITAL", cat: "포켓 지속광 조명", name: "ZHIYUN FIVERAY & HARLOWE 조명", imgKey: "HARLOWE_LIGHT", note: "어두운 실내 카페나 방 안에서도 피사체를 화사하게 살려줘요." },
-      { zone: "DIGITAL", cat: "그립 · 미니 삼각대", name: "JOBY 고릴라포드 & 신제품 그립 키트", imgKey: "JOBY_GRIP", note: "스마트폰과 미러리스를 오가며 1인 촬영하기 가장 편해요." },
-      { zone: "ANALOG", cat: "감성 서브 필름", name: "KODAK Gold 200 컬러 필름", imgKey: "KODAK_GOLD", note: "피드 중간에 아날로그 필름 감성 한 컷을 더해 톤을 환기해요." }
-    ]
-  },
-
-  NOSTALGIA: {
-    bgTint: "#FDF2F8",
-    title: "기다림의 설렘을 아는 아날로그 로맨티스트",
-    oneLiner: "“셔터를 누르는 손맛과 현상 봉투를 열어보는 두근거림을 사랑하는 기록가”",
-    tags: ["#기다림의설렘", "#빈티지무드", "#한컷의신중함", "#아날로그질감"],
-    story: "찍자마자 화면으로 확인하는 편리함보다, 필름을 감고 셔터를 누르는 물리적인 감각과 며칠 뒤 결과물을 받아보는 기다림을 소중히 여겨요. 서툴고 조금 흔들려도 그날의 공기가 담긴 유일한 한 장을 아껴요.",
-    collageSvg: `<svg viewBox="0 0 500 220" width="100%" xmlns="http://www.w3.org/2000/svg">
-      <rect width="500" height="220" fill="#FDF2F8"/>
-      <g transform="translate(36, 20) rotate(-4)">
-        <rect width="185" height="172" rx="8" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="14" y="14" width="157" height="120" fill="#FBCFE8"/>
-        <rect x="36" y="34" width="113" height="80" rx="8" fill="#FFFFFF" stroke="#191919" stroke-width="2"/>
-        <circle cx="92" cy="74" r="23" fill="#F472B6"/>
-        <text x="92" y="155" text-anchor="middle" font-size="12.5" font-weight="900" fill="#191919">ANALOG LAB TICKET</text>
-      </g>
-      <g transform="translate(245, 38) rotate(3)">
-        <rect width="215" height="142" rx="14" fill="#FFFFFF" stroke="#191919" stroke-width="2.5"/>
-        <rect x="16" y="16" width="183" height="34" rx="8" fill="#DB2777"/>
-        <text x="107" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">ANALOG ROMANTIC</text>
-        <text x="20" y="75" font-size="12.5" font-weight="700" fill="#831843">• Ritual: Wind, Shoot &amp; Wait</text>
-        <text x="20" y="96" font-size="12.5" font-weight="700" fill="#831843">• Charm: Organic Film Grain</text>
-        <rect x="18" y="110" width="84" height="22" rx="11" fill="#FDE68A" stroke="#191919" stroke-width="1.5"/>
-        <text x="60" y="125" text-anchor="middle" font-size="11" font-weight="900" fill="#191919">TYPE 06</text>
-      </g>
-    </svg>`,
-    items: [
-      { zone: "ANALOG", cat: "하프 필름카메라", name: "PENTAX 17 필름카메라", imgKey: "PENTAX_17", note: "수동 와인딩 레버를 감는 아날로그 손맛을 그대로 느낄 수 있어요." },
-      { zone: "ANALOG", cat: "클래식 컬러 필름", name: "KODAK Portra 400 & ColorPlus 200", imgKey: "KODAK_PORTRA", note: "인물의 피부 톤과 빈티지한 필름 입자를 가장 아름답게 살려줘요." },
-      { zone: "ANALOG", cat: "일회용 · 입문 키트", name: "KODAK FunSaver 일회용 카메라", imgKey: "KODAK_FUNSAVER", note: "복잡한 설정 없이 셔터만 눌러 아날로그의 설렘을 시작해요." },
-      { zone: "DIGITAL", cat: "필름 감성 디지털 바디", name: "RICOH GR IV (네거티브 필름 모드)", imgKey: "RICOH_GR", note: "필름과 똑같은 색감 시뮬레이션으로 서브 카메라로 인기예요." }
-    ]
-  }
-};
-
-// ============================================================================
-// 확정된 7개 문항 × 4개 선택지 = 총 28개 답변 데이터
-// ============================================================================
-const QUESTIONS = [
-  {
-    cat: "01 / 07 · 촬영 경험",
-    emoji: "📸",
-    title: "평소 사진은 어떻게 찍으시나요?",
-    hint: "평소 사진을 즐기는 나만의 스타일을 알려주세요.",
-    options: [
-      { emoji: "📱", main: "스마트폰으로 가볍게 일상의 순간을 슥 기록해요", sub: "복잡한 설정 없이 빠르고 편하게 남기는 입문 스타일", scores: { WARM: 2, CREATOR: 2 } },
-      { emoji: "🎞️", main: "일회용·필름 카메라로 한 컷씩 신중하게 찍어요", sub: "필름의 색감과 현상을 기다리는 아날로그 감성파", scores: { NOSTALGIA: 3, WARM: 1 } },
-      { emoji: "📷", main: "미러리스·콤팩트 카메라로 구도와 색감을 만지며 찍어요", sub: "나만의 톤을 찾아가는 즐거운 취미 포토그래퍼", scores: { CINEMA: 2, VIVID: 2 } },
-      { emoji: "🎛️", main: "렌즈 화각과 조명 세팅까지 디테일하게 연출해 찍어요", sub: "원하는 결과물을 정교하게 구현하는 하이엔드·크리에이터", scores: { MONO: 2, CINEMA: 1, CREATOR: 1 } }
-    ]
-  },
-  {
-    cat: "02 / 07 · 셔터의 순간",
-    emoji: "🌤️",
-    title: "길을 걷다 나도 모르게 카메라를 꺼내는 순간은?",
-    hint: "가장 마음이 움직이는 시간대와 빛의 온도를 떠올려 보세요.",
-    options: [
-      { emoji: "🌅", main: "맑고 상쾌한 오전, 창가나 잎사귀에 투명한 아침 햇살이 비칠 때", sub: "깨끗하고 청량한 아침의 온도와 선명한 공기가 느껴지는 순간", scores: { VIVID: 2, WARM: 2 } },
-      { emoji: "🌿", main: "나른하고 포근한 오후의 산책길, 부드러운 자연광이 스며들 때", sub: "여유롭고 따뜻한 일상의 온도가 머무는 평화로운 시간", scores: { WARM: 3, NOSTALGIA: 1 } },
-      { emoji: "🌆", main: "해 질 녘 어스름한 노을과 실내의 은은한 조명이 켜질 때", sub: "감성적인 그림자와 따뜻한 불빛이 어우러지는 매직아워", scores: { CINEMA: 2, NOSTALGIA: 2 } },
-      { emoji: "🌃", main: "네온사인과 가로등 불빛이 번지는 고요한 밤거리를 걸을 때", sub: "영화의 한 장면처럼 드라마틱한 빛과 그림자의 대비", scores: { CINEMA: 3, MONO: 1 } }
-    ]
-  },
-  {
-    cat: "03 / 07 · 사진첩 지분",
-    emoji: "🖼️",
-    title: "나의 사진첩에 가장 많이 보이는 사진은?",
-    hint: "최근 내 카메라 롤에서 가장 큰 지분을 차지하는 피사체는 무엇인가요?",
-    options: [
-      { emoji: "🐶", main: "소중한 사람, 반려동물과 아늑한 공간", sub: "함께 웃던 순간과 다정한 일상의 온기", scores: { WARM: 3, NOSTALGIA: 1 } },
-      { emoji: "🏛️", main: "건축물의 선, 사물의 질감, 인물의 깊은 표정", sub: "차분한 시선으로 포착한 형태와 빛의 결", scores: { MONO: 3, CINEMA: 1 } },
-      { emoji: "🌊", main: "탁 트인 바다와 하늘, 활기찬 풍경들", sub: "가슴이 뻥 뚫리는 시원한 자연과 여행의 에너지", scores: { VIVID: 3, WARM: 1 } },
-      { emoji: "🎬", main: "요즘 핫한 공간, 음식, 릴스, 브이로그 클립", sub: "감각적으로 기록해 피드로 공유하고 싶은 트렌디한 순간", scores: { CREATOR: 3, VIVID: 1 } }
-    ]
-  },
-  {
-    cat: "04 / 07 · 여행 기록법",
-    emoji: "✈️",
-    title: "여행을 떠날 때 어떤 스타일로 기록하나요?",
-    hint: "낯선 여행지에서의 내 모습을 떠올려 보세요.",
-    options: [
-      { emoji: "👟", main: "발길 닿는 대로 걷다가 마주치는 골목의 사소한 풍경 스냅", sub: "계획보다 우연한 순간을 가볍게 수집하는 여행자", scores: { WARM: 2, NOSTALGIA: 2 } },
-      { emoji: "🗺️", main: "웅장한 대자연과 파란 하늘을 한 프레임에 시원하게 담는 기록", sub: "그곳의 압도적인 스케일과 생생한 컬러를 남기는 타입", scores: { VIVID: 3, MONO: 1 } },
-      { emoji: "🎞️", main: "여행지의 밤거리, 로컬 카페의 조명 무드를 영화처럼 남기는 기록", sub: "여행의 공기와 감성을 드라마틱하게 연출하는 타입", scores: { CINEMA: 3, NOSTALGIA: 1 } },
-      { emoji: "📹", main: "이동하는 동선과 맛집, 숙소 무드까지 짧은 영상과 사진으로 엮는 기록", sub: "여행이 끝난 뒤 한 편의 브이로그·피드로 완성하는 메이커", scores: { CREATOR: 3, VIVID: 1 } }
-    ]
-  },
-  {
-    cat: "05 / 07 · 선호 분위기",
-    emoji: "🎨",
-    title: "내가 선호하는 사진의 분위기는 무엇인가요?",
-    hint: "일상에서 가장 자주 찍게 되고, 볼 때마다 '내 취향이다' 싶은 톤은?",
-    options: [
-      { emoji: "🧈", main: "햇살이 스민 듯 부드럽고 포근한 웜톤 감성", sub: "인화해서 방 한켠에 붙여두고 싶은 따뜻한 무드", scores: { WARM: 2, NOSTALGIA: 2 } },
-      { emoji: "🖤", main: "색을 덜어낸 깊이 있는 흑백과 차분한 저채도", sub: "빛과 그림자의 대비만으로 묵직한 여운을 주는 무드", scores: { MONO: 3, CINEMA: 1 } },
-      { emoji: "💎", main: "눈으로 본 것처럼 맑고 청량하며 디테일이 살아있는 선명함", sub: "답답함 없이 깨끗하고 생동감 넘치는 무드", scores: { VIVID: 3, CREATOR: 1 } },
-      { emoji: "🍿", main: "인물 뒤 배경이 부드럽게 날아가고 빛망울이 감도는 영화적 톤", sub: "주인공에게 시선이 집중되는 입체적이고 세련된 무드", scores: { CINEMA: 2, CREATOR: 2 } }
-    ]
-  },
-  {
-    cat: "06 / 07 · 사진 고민 체크",
-    emoji: "💭",
-    title: "평소 사진을 찍을 때 가장 아쉬웠던 순간은?",
-    hint: "이 고민을 해결해 줄 딱 맞는 장비를 추천해 드릴게요!",
-    options: [
-      { emoji: "🌙", main: "어두운 실내 카페나 밤에 찍으면 사진이 흔들리고 노이즈가 심할 때", sub: "저조도에서도 선명하고 분위기 있게 담고 싶어요", scores: { CINEMA: 2, CREATOR: 1 }, solution: "💡 고민 처방: 어두운 곳에서도 흔들림 없이 영화 같은 빛을 담아내는 고감도 필름 & F1.2 대구경 렌즈 · 포켓 조명을 매칭했어요!" },
-      { emoji: "👀", main: "눈으로 본 그날의 색감과 공간의 깊이감이 스마트폰 사진엔 안 담길 때", sub: "평면적인 느낌 대신 입체감과 고유한 색감을 원해요", scores: { VIVID: 2, MONO: 1 }, solution: "💡 고민 처방: 스마트폰 센서로는 구현할 수 없는 풍부한 계조와 입체적인 광학 심도를 경험할 수 있는 바디·필름을 매칭했어요!" },
-      { emoji: "🎒", main: "장비가 무겁고 번거로워서 결국 가방에서 꺼내지도 않고 폰만 쓸 때", sub: "언제든 1초 만에 꺼내 찍을 수 있는 기동성이 절실해요", scores: { WARM: 2, NOSTALGIA: 1 }, solution: "💡 고민 처방: 외투 주머니나 미니 백에 쏙 들어가는 초경량 바디(PENTAX 17 · RICOH GR IV)로 가벼운 출사를 완성해 보세요!" },
-      { emoji: "✨", main: "구도나 톤이 늘 비슷해서 남들과 다른 나만의 시그니처 컷을 만들고 싶을 때", sub: "새로운 화각이나 필름 특유의 질감으로 변화를 주고 싶어요", scores: { NOSTALGIA: 2, CREATOR: 1 }, solution: "💡 고민 처방: 평범한 일상도 작품으로 바꿔주는 특수 필름 입자와 감각적인 단렌즈·액세서리 조합을 준비했어요!" }
-    ]
-  },
-  {
-    cat: "07 / 07 · 나의 장비 & 철학",
-    emoji: "💌",
-    title: "주말 나들이를 떠날 때 나의 장비 스타일과 사진의 의미는?",
-    hint: "마지막 질문이에요! 나와 가장 닮은 문장을 골라주세요.",
-    options: [
-      { emoji: "🕰️", main: "두 손 가볍게 미니멀 세팅! 훗날 꺼내 볼 때 그날의 온도가 떠오르는 일기장", sub: "서툴러도 진심이 담긴 나만의 따뜻한 기억 수집", scores: { WARM: 2, NOSTALGIA: 2 } },
-      { emoji: "🎞️", main: "단렌즈나 필름 한 롤 챙겨서, 평범한 거리도 한 편의 영화로 만드는 예술", sub: "나만의 시선과 빛의 무드를 표현하는 즐거움", scores: { CINEMA: 2, MONO: 2 } },
-      { emoji: "🔭", main: "제대로 한 컷 남기는 진심 세팅! 맑은 날의 에너지를 선명하게 간직하는 기록", sub: "결정적인 순간의 디테일을 놓치지 않는 탐험", scores: { VIVID: 2, MONO: 2 } },
-      { emoji: "🚀", main: "미니 조명과 그립까지 스마트하게! 지금 이 순간의 생동감을 함께 나누는 소통", sub: "사진과 영상으로 일상을 다채롭게 엮는 즐거움", scores: { CREATOR: 3, VIVID: 1 } }
-    ]
-  }
-];
-
-/**
- * ============================================================================
- * 상태 관리 및 닉네임·고민 처방 연동 로직
- * ============================================================================
- */
-let userNickname = "";
-let selectedCategory = "TOTAL";
-let currentStep = 0;
-let answerHistory = [];
-let currentPersonaKey = "WARM";
-let currentZoneFilter = "ALL";
-let idleSeconds = 0;
-const IDLE_LIMIT = 90;
-
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function goToInterestSelect() {
-  const inputVal = document.getElementById('user-nickname-input').value.trim();
-  userNickname = inputVal;
-  showScreen('screen-category');
-}
-
-function selectCategory(cat) {
-  selectedCategory = cat;
-  currentStep = 0;
-  answerHistory = [];
-  renderQuestion();
-  showScreen('screen-quiz');
-}
-
-function renderQuestion() {
-  const q = QUESTIONS[currentStep];
-  document.getElementById('q-step-badge').innerText = `0${currentStep + 1} / 0${QUESTIONS.length}`;
-  document.getElementById('q-category-label').innerText = q.cat.split('·')[1].trim();
-  document.getElementById('progress-bar').style.width = `${((currentStep + 1) / QUESTIONS.length) * 100}%`;
-  document.getElementById('q-emoji').innerText = q.emoji;
-  document.getElementById('q-title').innerText = q.title;
-  document.getElementById('q-hint').innerText = q.hint;
-
-  const stack = document.getElementById('choice-stack');
-  stack.innerHTML = '';
-
-  q.options.forEach((opt, idx) => {
-    const card = document.createElement('button');
-    card.className = 'choice-card';
-    card.innerHTML = `
-      <div class="choice-emoji">${opt.emoji}</div>
-      <div class="choice-texts">
-        <div class="choice-main">${opt.main}</div>
-        <div class="choice-sub">${opt.sub}</div>
-      </div>
-    `;
-    card.onclick = () => selectOption(idx);
-    stack.appendChild(card);
-  });
-}
-
-function selectOption(optIdx) {
-  answerHistory[currentStep] = optIdx;
-  if (currentStep < QUESTIONS.length - 1) {
-    currentStep++;
-    renderQuestion();
-  } else {
-    calculateAndShowResult();
-  }
-}
-
-function goPrevQuestion() {
-  if (currentStep > 0) {
-    currentStep--;
-    renderQuestion();
-  } else {
-    showScreen('screen-category');
-  }
-}
-
-function backToLastQuestion() {
-  currentStep = QUESTIONS.length - 1;
-  renderQuestion();
-  showScreen('screen-quiz');
-}
-
-function calculateAndShowResult() {
-  const totalScores = { WARM: 0, CINEMA: 0, MONO: 0, VIVID: 0, CREATOR: 0, NOSTALGIA: 0 };
-
-  if (selectedCategory === 'ANALOG') {
-    totalScores.WARM += 1;
-    totalScores.NOSTALGIA += 1;
-  } else if (selectedCategory === 'DIGITAL') {
-    totalScores.CINEMA += 1;
-    totalScores.CREATOR += 1;
-  }
-
-  answerHistory.forEach((optIdx, qIdx) => {
-    const sc = QUESTIONS[qIdx].options[optIdx].scores;
-    for (const key in sc) {
-      totalScores[key] += sc[key];
+  /* ═══════════════════════════════════════════════════════════════
+     [운영자 이미지 커스터마이징 영역]
+     세기몰 실제 제품 썸네일 URL을 imgUrl에 입력하면 즉시 반영됩니다.
+     비워두거나 로딩 실패 시 내장된 고해상도 컬러 일러스트 SVG가 자동 표시됩니다.
+  ═══════════════════════════════════════════════════════════════ */
+  const PRODUCT_CATALOG_IMAGES = {
+    kodak_gold: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="20" width="44" height="70" rx="4" fill="#FACC15" stroke="#141414" stroke-width="3"/><rect x="44" y="11" width="24" height="9" fill="#141414"/><path d="M78 34H106V76H78" fill="#FEF08A" stroke="#141414" stroke-width="3"/><rect x="42" y="34" width="28" height="14" fill="#DC2626"/><text x="56" y="44" font-size="8" font-weight="900" fill="#FFF" text-anchor="middle" font-family="sans-serif">GOLD 200</text><line x1="42" y1="60" x2="70" y2="60" stroke="#141414" stroke-width="3"/><line x1="42" y1="70" x2="64" y2="70" stroke="#141414" stroke-width="3"/></svg>`)
+    },
+    kodak_portra: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="20" width="44" height="70" rx="4" fill="#FDBA74" stroke="#141414" stroke-width="3"/><rect x="44" y="11" width="24" height="9" fill="#141414"/><path d="M78 34H106V76H78" fill="#FFEDD5" stroke="#141414" stroke-width="3"/><rect x="42" y="34" width="28" height="14" fill="#141414"/><text x="56" y="44" font-size="7.5" font-weight="900" fill="#FDBA74" text-anchor="middle" font-family="sans-serif">PORTRA</text><circle cx="56" cy="68" r="9" fill="#FFF" stroke="#141414" stroke-width="2.5"/></svg>`)
+    },
+    cinestill_800t: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="20" width="44" height="70" rx="4" fill="#0F172A" stroke="#141414" stroke-width="3"/><rect x="44" y="11" width="24" height="9" fill="#38BDF8"/><path d="M78 34H106V76H78" fill="#1E293B" stroke="#141414" stroke-width="3"/><rect x="41" y="35" width="30" height="15" fill="#EF4444"/><text x="56" y="45" font-size="7.5" font-weight="900" fill="#FFF" text-anchor="middle" font-family="sans-serif">800T</text><circle cx="56" cy="68" r="8" fill="#38BDF8"/></svg>`)
+    },
+    ilford_hp5: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="20" width="44" height="70" rx="4" fill="#18181B" stroke="#141414" stroke-width="3"/><rect x="44" y="11" width="24" height="9" fill="#71717A"/><path d="M78 34H106V76H78" fill="#E4E4E7" stroke="#141414" stroke-width="3"/><rect x="41" y="35" width="30" height="15" fill="#FFFFFF"/><text x="56" y="45" font-size="7.5" font-weight="900" fill="#141414" text-anchor="middle" font-family="sans-serif">HP5 400</text><line x1="42" y1="62" x2="70" y2="62" stroke="#FFF" stroke-width="3"/></svg>`)
+    },
+    kodak_ektar: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="20" width="44" height="70" rx="4" fill="#DC2626" stroke="#141414" stroke-width="3"/><rect x="44" y="11" width="24" height="9" fill="#141414"/><path d="M78 34H106V76H78" fill="#FEE2E2" stroke="#141414" stroke-width="3"/><rect x="41" y="35" width="30" height="15" fill="#FACC15"/><text x="56" y="45" font-size="7.5" font-weight="900" fill="#141414" text-anchor="middle" font-family="sans-serif">EKTAR</text><circle cx="56" cy="68" r="8" fill="#FFF" stroke="#141414" stroke-width="2"/></svg>`)
+    },
+    pentax_17: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="28" width="92" height="56" rx="6" fill="#27272A" stroke="#141414" stroke-width="3"/><rect x="24" y="28" width="92" height="16" rx="4" fill="#D4D4D8" stroke="#141414" stroke-width="2.5"/><circle cx="70" cy="58" r="18" fill="#18181B" stroke="#E4E4E7" stroke-width="3"/><circle cx="70" cy="58" r="9" fill="#3B82F6"/><rect x="34" y="32" width="12" height="8" rx="1.5" fill="#141414"/></svg>`)
+    },
+    disposable_cam: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="30" width="92" height="52" rx="8" fill="#FACC15" stroke="#141414" stroke-width="3"/><rect x="32" y="38" width="18" height="11" rx="2" fill="#FFF" stroke="#141414" stroke-width="2"/><circle cx="74" cy="56" r="15" fill="#141414"/><circle cx="74" cy="56" r="7" fill="#60A5FA"/><rect x="96" y="38" width="10" height="10" rx="2" fill="#EF4444" stroke="#141414" stroke-width="2"/></svg>`)
+    },
+    ricoh_gr: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="30" width="92" height="52" rx="6" fill="#18181B" stroke="#141414" stroke-width="3"/><circle cx="74" cy="56" r="19" fill="#27272A" stroke="#71717A" stroke-width="3"/><circle cx="74" cy="56" r="11" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/><rect x="33" y="38" width="14" height="8" rx="1.5" fill="#3F3F46"/><circle cx="40" cy="68" r="4" fill="#EF4444"/></svg>`)
+    },
+    sigma_lens: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="44" y="18" width="52" height="74" rx="5" fill="#18181B" stroke="#141414" stroke-width="3"/><rect x="44" y="34" width="52" height="14" fill="#3F3F46"/><rect x="44" y="64" width="52" height="8" fill="#52525B"/><ellipse cx="70" cy="18" rx="26" ry="6" fill="#38BDF8" stroke="#141414" stroke-width="2.5"/><circle cx="88" cy="56" r="3" fill="#FFF"/></svg>`)
+    },
+    pocket_light: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="36" y="22" width="68" height="48" rx="6" fill="#FF4800" stroke="#141414" stroke-width="3"/><circle cx="70" cy="46" r="16" fill="#FFFBEB" stroke="#141414" stroke-width="2.5"/><rect x="64" y="70" width="12" height="18" fill="#27272A" stroke="#141414" stroke-width="2"/><line x1="70" y1="12" x2="70" y2="17" stroke="#FF4800" stroke-width="3" stroke-linecap="round"/><line x1="110" y1="46" x2="116" y2="46" stroke="#FF4800" stroke-width="3" stroke-linecap="round"/><line x1="24" y1="46" x2="30" y2="46" stroke="#FF4800" stroke-width="3" stroke-linecap="round"/></svg>`)
+    },
+    joby_tripod: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="52" y="18" width="36" height="22" rx="3" fill="#18181B" stroke="#141414" stroke-width="2.5"/><circle cx="70" cy="29" r="6" fill="#EF4444"/><path d="M62 40L44 90" stroke="#141414" stroke-width="6" stroke-linecap="round"/><path d="M78 40L96 90" stroke="#141414" stroke-width="6" stroke-linecap="round"/><path d="M70 40V92" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/></svg>`)
+    },
+    manfrotto_gear: {
+      imgUrl: "",
+      fallback: svgDataUri(`<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><rect x="46" y="22" width="48" height="18" rx="3" fill="#27272A" stroke="#141414" stroke-width="2.5"/><rect x="64" y="40" width="12" height="50" fill="#52525B" stroke="#141414" stroke-width="2"/><path d="M64 52L38 90" stroke="#141414" stroke-width="5" stroke-linecap="round"/><path d="M76 52L102 90" stroke="#141414" stroke-width="5" stroke-linecap="round"/><circle cx="94" cy="31" r="4" fill="#EF4444"/></svg>`)
     }
-  });
+  };
 
-  let bestKey = "WARM";
-  let maxVal = -1;
-  for (const key in totalScores) {
-    if (totalScores[key] > maxVal) {
-      maxVal = totalScores[key];
-      bestKey = key;
-    }
+  function svgDataUri(svgStr) {
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svgStr);
   }
 
-  currentPersonaKey = bestKey;
-  currentZoneFilter = selectedCategory === 'TOTAL' ? 'ALL' : selectedCategory;
-  renderResultPage();
-  showScreen('screen-result');
-}
+  function getProductImgSrc(key) {
+    const entry = PRODUCT_CATALOG_IMAGES[key];
+    if (!entry) return "";
+    return (entry.imgUrl && entry.imgUrl.trim() !== "") ? entry.imgUrl.trim() : entry.fallback;
+  }
 
-function isRentalAvailable(name) {
-  return RENTAL_ITEMS.some(kw => name.toUpperCase().includes(kw.toUpperCase()));
-}
+  function getProductFallbackSrc(key) {
+    const entry = PRODUCT_CATALOG_IMAGES[key];
+    return entry ? entry.fallback : "";
+  }
 
-function renderResultPage() {
-  const data = PERSONA_DATA[currentPersonaKey];
-  const displayName = userNickname ? `${userNickname}님의` : `당신의`;
+  /* ═══════════════════════════════════════════════════════════════
+     공통 5문항 (Q1~Q5) + 탐색 경로별 특화 2문항 (Q6~Q7)
+  ═══════════════════════════════════════════════════════════════ */
+  const COMMON_QUESTIONS = [
+    {
+      title: "평소 사진은 어떻게 찍으시나요?",
+      sub: "평소 사진을 즐기는 나만의 스타일을 알려주세요.",
+      icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+      options: [
+        {
+          main: "스마트폰으로 가볍게 일상의 순간을 슥 기록해요",
+          sub: "복잡한 설정 없이 빠르고 편하게 남기는 입문 스타일",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`,
+          scores: { WARM: 2, NOSTALGIA: 2 }
+        },
+        {
+          main: "일회용·필름 카메라로 한 컷씩 신중하게 찍어요",
+          sub: "필름의 색감과 현상을 기다리는 아날로그 감성파",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/></svg>`,
+          scores: { NOSTALGIA: 3, MONO: 1, WARM: 1 }
+        },
+        {
+          main: "미러리스·콤팩트 카메라로 구도와 색감을 만지며 찍어요",
+          sub: "나만의 톤을 찾아가는 즐거운 취미 포토그래퍼",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`,
+          scores: { VIVID: 2, CINEMA: 2, MONO: 1 }
+        },
+        {
+          main: "렌즈 화각과 조명 세팅까지 디테일하게 연출해 찍어요",
+          sub: "원하는 결과물을 정교하게 구현하는 하이엔드·크리에이터",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><circle cx="9" cy="15" r="2"/><circle cx="15" cy="15" r="2"/></svg>`,
+          scores: { CREATOR: 3, CINEMA: 1 }
+        }
+      ]
+    },
+    {
+      title: "가장 셔터를 누르고 싶어지는 시간과 빛은 언제인가요?",
+      sub: "내가 유독 끌리는 빛의 온도와 시간대를 골라보세요.",
+      icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>`,
+      options: [
+        {
+          main: "오후 4시, 노을빛이 길게 늘어지는 따뜻한 골든아워",
+          sub: "포근하고 감성적인 오렌지·골드 톤의 자연광",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/></svg>`,
+          scores: { WARM: 3, NOSTALGIA: 1 }
+        },
+        {
+          main: "해 질 녘 블루아워와 네온사인이 켜지는 밤거리",
+          sub: "영화의 한 장면 같은 대비감과 야간 불빛의 번짐",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+          scores: { CINEMA: 3, CREATOR: 1 }
+        },
+        {
+          main: "구름 낀 흐린 날의 차분한 빛과 건물 사이의 깊은 그림자",
+          sub: "빛과 어둠의 질감, 인물의 표정이 도드라지는 무드",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>`,
+          scores: { MONO: 3, NOSTALGIA: 1 }
+        },
+        {
+          main: "햇살이 쨍한 맑은 낮이나 조명이 세팅된 실내 스튜디오",
+          sub: "선명한 발색과 또렷한 디테일이 살아나는 환경",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+          scores: { VIVID: 3, CREATOR: 2 }
+        }
+      ]
+    },
+    {
+      title: "나의 사진첩에 가장 많이 쌓여 있는 장면은 무엇인가요?",
+      sub: "무의식적으로 가장 자주 담게 되는 주력 피사체를 선택해주세요.",
+      icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+      options: [
+        {
+          main: "소중한 사람들과 함께 웃는 인물·스냅·일상 기록",
+          sub: "자연스러운 표정과 피부 톤이 예쁘게 남는 추억 사진",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+          scores: { WARM: 3, NOSTALGIA: 2 }
+        },
+        {
+          main: "낯선 여행지의 풍경, 푸른 바다, 계절의 꽃과 색채",
+          sub: "그날의 공기와 쨍한 색감을 오래 간직하고 싶은 장면",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><polyline points="14 7 21 7 21 14"/></svg>`,
+          scores: { VIVID: 3, WARM: 1 }
+        },
+        {
+          main: "골목길의 건축물, 그림자, 낯선 도시의 스트리트 스냅",
+          sub: "기하학적 구도와 깊이 있는 명암이 담긴 시선",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="6" x2="9" y2="6.01"/><line x1="15" y1="6" x2="15" y2="6.01"/><line x1="9" y1="10" x2="9" y2="10.01"/><line x1="15" y1="10" x2="15" y2="10.01"/></svg>`,
+          scores: { MONO: 3, CINEMA: 2 }
+        },
+        {
+          main: "감각적인 카페 테이블, 제품, 데스크테리어와 영상 클립",
+          sub: "나만의 취향과 콘셉트를 연출해 기록하는 크리에이티브 컷",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+          scores: { CREATOR: 3, CINEMA: 1 }
+        }
+      ]
+    },
+    {
+      title: "결과물을 볼 때 가장 기분이 좋아지는 사진의 분위기는?",
+      sub: "내가 추구하는 사진의 최종 무드(톤앤매너)를 골라주세요.",
+      icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+      options: [
+        {
+          main: "오래된 사진첩에서 꺼낸 듯 부드럽고 포근한 빈티지 톤",
+          sub: "과하지 않은 색감과 은은한 필름 입자가 살아있는 무드",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+          scores: { NOSTALGIA: 3, WARM: 2 }
+        },
+        {
+          main: "색감이 쨍하고 생동감이 넘쳐 보기만 해도 기분 좋아지는 톤",
+          sub: "채도가 살아있고 맑고 투명한 느낌의 컬러풀 무드",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>`,
+          scores: { VIVID: 3, WARM: 1 }
+        },
+        {
+          main: "불필요한 색을 덜어내어 피사체의 서사와 결이 깊게 남는 톤",
+          sub: "묵직한 흑백 대비와 회색조의 깊은 여운을 주는 무드",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>`,
+          scores: { MONO: 3 }
+        },
+        {
+          main: "영화 스틸컷처럼 극적인 빛과 그림자, 얕은 심도가 돋보이는 톤",
+          sub: "드라마틱한 조명과 배경 흐림이 어우러진 시네마틱 무드",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>`,
+          scores: { CINEMA: 3, CREATOR: 2 }
+        }
+      ]
+    },
+    {
+      title: "외출할 때 내가 선호하는 카메라·장비 휴대 스타일은?",
+      sub: "부피와 무게에 대한 나의 현실적인 취향을 알려주세요.",
+      icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+      options: [
+        {
+          main: "주머니나 미니백에 쏙 들어가는 초경량·포켓 사이즈",
+          sub: "언제 어디서든 부담 없이 꺼내 찍는 기동성이 최고",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="5" y="4" width="14" height="16" rx="3"/></svg>`,
+          scores: { NOSTALGIA: 2, WARM: 2, VIVID: 1 }
+        },
+        {
+          main: "목이나 어깨에 스트랩으로 가볍게 메고 다니는 스냅 세팅",
+          sub: "패션 아이템처럼 어울리면서 바로 셔터를 누를 수 있는 구성",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="14" r="5"/><path d="M5 4l4 6M19 4l-4 6"/></svg>`,
+          scores: { WARM: 2, MONO: 2, VIVID: 1 }
+        },
+        {
+          main: "단렌즈 하나 물린 바디 + 포켓 조명 정도는 챙기는 실속파",
+          sub: "가벼움을 유지하면서도 결과물 퀄리티는 포기하지 않는 조합",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="10" cy="12" r="5"/><circle cx="18" cy="9" r="3"/></svg>`,
+          scores: { CINEMA: 2, CREATOR: 2, MONO: 1 }
+        },
+        {
+          main: "원하는 컷을 위해서라면 삼각대·조명·교환렌즈까지 세팅해요",
+          sub: "완벽한 구도와 빛을 제어하는 즐거움을 아는 열정파",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M12 2v8M5 22l7-12 7 12"/></svg>`,
+          scores: { CREATOR: 3, CINEMA: 1 }
+        }
+      ]
+    }
+  ];
 
-  document.getElementById('res-eyebrow').innerText = `${displayName} 사진 취향은?`;
-  document.getElementById('res-hero-bg').style.backgroundColor = data.bgTint;
-  document.getElementById('res-big-title').innerText = data.title;
-  document.getElementById('res-one-liner').innerText = data.oneLiner;
-  document.getElementById('res-collage-stage').innerHTML = data.collageSvg;
-  document.getElementById('res-story-desc').innerText = data.story;
+  /* 탐색 경로별 특화 2문항 (Q6, Q7) */
+  const PATH_SPECIFIC_QUESTIONS = {
+    ANALOG: [
+      {
+        title: "[아날로그] 필름 현상 결과물을 받아볼 때 가장 설레는 포인트는?",
+        sub: "아날로그 필름만의 고유한 물성 중 가장 끌리는 매력을 골라주세요.",
+        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/></svg>`,
+        options: [
+          {
+            main: "거칠고 묵직하게 살아나는 흑백 그레인(입자감)과 깊이",
+            sub: "시간이 멈춘 듯한 클래식 암실 프린트 감성",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>`,
+            scores: { MONO: 3, NOSTALGIA: 1 },
+            solution: "일포드 HP5 Plus 400 흑백 필름을 선택하고, 어두운 실내나 그림자 구역에서 노출을 반 스톱 여유 있게 주면 묵직하고 입체적인 흑백 그레인이 살아납니다."
+          },
+          {
+            main: "밤거리 네온사인 주위로 붉게 번지는 몽환적인 할레이션 빛번짐",
+            sub: "영화 필름(모션픽처) 원단 특유의 시네마틱한 야간 무드",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41"/></svg>`,
+            scores: { CINEMA: 3, CREATOR: 1 },
+            solution: "ISO 800 고감도 영화용 필름(씨네스틸 800T)을 활용하면 삼각대 없이도 밤거리 불빛과 네온사인의 붉은 빛번짐(할레이션)을 극적으로 담아낼 수 있습니다."
+          },
+          {
+            main: "햇살 아래 인물의 피부 톤과 파스텔 색감이 부드럽게 녹아드는 느낌",
+            sub: "과하지 않고 따뜻하게 감싸주는 데일리 컬러 네거티브",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2"/></svg>`,
+            scores: { WARM: 3, NOSTALGIA: 2 },
+            solution: "코닥 골드 200 또는 포트라 400처럼 관용도가 넓은 컬러 필름을 선택하면 역광이나 실내외 빛 변화 속에서도 실패 없이 따뜻한 피부 톤을 얻을 수 있습니다."
+          },
+          {
+            main: "바다·하늘·꽃의 원색이 쨍하고 밀도 높게 꽂히는 선명한 발색",
+            sub: "눈으로 본 것보다 더 드라마틱하게 기록되는 고채도 컬러",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+            scores: { VIVID: 3, CREATOR: 1 },
+            solution: "초미립자 고채도 필름(코닥 엑타 100)에 낮 시간대 자연광을 매칭하면 디지털과는 또 다른 맑고 쨍한 필름 원색을 경험할 수 있습니다."
+          }
+        ]
+      },
+      {
+        title: "[아날로그] 오늘 어떤 방식으로 필름을 즐겨보고 싶으신가요?",
+        sub: "현재 카메라 보유 여부나 선호하는 촬영 방식을 알려주세요.",
+        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+        options: [
+          {
+            main: "복잡한 조작 없이 바로 꺼내 찍는 일회용·토이 카메라가 좋아요",
+            sub: "여행이나 주말 데이트에 가볍게 챙기는 입문용 필름 경험",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="3"/></svg>`,
+            scores: { NOSTALGIA: 3, WARM: 1 }
+          },
+          {
+            main: "필름 한 롤로 72장을 찍을 수 있는 세로 프레임 하프카메라가 궁금해요",
+            sub: "스토리텔링 2컷 분할과 경제적인 필름 생활을 동시에",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+            scores: { WARM: 2, MONO: 2, NOSTALGIA: 1 }
+          },
+          {
+            main: "이미 필름 카메라가 있어서 내 바디에 끼울 특별한 롤을 찾고 있어요",
+            sub: "상황별·무드별 필름 3~5롤을 비교해 쟁여두는 필름 유저",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>`,
+            scores: { CINEMA: 2, VIVID: 2, MONO: 1 }
+          },
+          {
+            main: "스태프 추천을 받아 나만의 첫 필름 카메라 입문 세트를 맞춰보고 싶어요",
+            sub: "바디 조작법부터 어울리는 필름까지 1:1 큐레이션 희망",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+            scores: { WARM: 2, NOSTALGIA: 2 }
+          }
+        ]
+      }
+    ],
 
-  // Q6(인덱스 5)에서 선택한 '아쉬웠던 순간'에 대한 맞춤 솔루션 표시
-  const q6ChoiceIdx = answerHistory[5] ?? 0;
-  const solutionText = QUESTIONS[5].options[q6ChoiceIdx].solution;
-  document.getElementById('res-pain-solution').innerText = solutionText;
+    DIGITAL: [
+      {
+        title: "[디지털] 실내·카페·야간처럼 빛이 부족할 때 어떤 해결책이 끌리나요?",
+        sub: "디지털 촬영의 핵심인 '빛과 심도 제어' 취향을 알려주세요.",
+        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+        options: [
+          {
+            main: "F1.4~F2.0 대구경 밝은 단렌즈로 배경을 부드럽게 날리며 담아요",
+            sub: "자연광을 최대한 끌어모아 얕은 심도와 보케를 만드는 방식",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>`,
+            scores: { CINEMA: 3, WARM: 1 },
+            solution: "F1.4~F2.0 대구경 단렌즈(SIGMA Contemporary/Art)를 마운트하면 어두운 실내에서도 ISO 노이즈를 줄이면서 영화 같은 배경 흐림(보케)을 얻을 수 있습니다."
+          },
+          {
+            main: "주머니 속 미니 LED·포켓 조명으로 피사체에 입체적인 빛을 비춰요",
+            sub: "카페 테이블·인물 피부 톤·제품 컷을 즉석에서 스튜디오처럼 연출",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="4" y="4" width="16" height="12" rx="2"/><line x1="12" y1="16" x2="12" y2="21"/></svg>`,
+            scores: { CREATOR: 3, VIVID: 1 },
+            solution: "손바닥 크기의 포켓 LED 조명(HARLOWE/ZHIYUN)으로 색온도와 광량을 10초만 세팅하면 어두운 카페나 야간에도 스튜디오급 선명한 톤이 완성됩니다."
+          },
+          {
+            main: "작고 가벼운 하이엔드 콤팩트의 내장 플래시·스냅 모드로 직관적으로 찍어요",
+            sub: "별도 장비 없이 한 손으로 0.3초 만에 셔터를 누르는 스트리트 감각",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="14" cy="12" r="3"/></svg>`,
+            scores: { MONO: 2, NOSTALGIA: 2, VIVID: 1 },
+            solution: "포켓 하이엔드 콤팩트(RICOH GR 시리즈)의 스냅 포커스와 내장 이미지 컨트롤을 활용하면 어떤 빛 조건에서도 흔들림 없이 빠른 거리 스냅이 가능합니다."
+          },
+          {
+            main: "삼각대에 거치하고 셔터속도를 길게 열어 야경과 빛의 궤적을 담아요",
+            sub: "흔들림 없는 극한의 선예도와 드라마틱한 노출 제어",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M12 3v9M6 21l6-9 6 9"/></svg>`,
+            scores: { CREATOR: 2, CINEMA: 2 },
+            solution: "경량 카본 삼각대(MANFROTTO/GITZO)와 광각 단렌즈를 조합하면 블루아워와 야경에서도 ISO 100의 깨끗한 고화질 결과물을 얻을 수 있습니다."
+          }
+        ]
+      },
+      {
+        title: "[디지털] 오늘 팝업 디지털 존에서 가장 경험해보고 싶은 것은?",
+        sub: "직접 만져보고 비교해보고 싶은 장비 포인트를 골라주세요.",
+        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+        options: [
+          {
+            main: "보정 없이도 필름처럼 감성적인 색감이 나오는 하이엔드 콤팩트 바디",
+            sub: "포지티브 필름·하드 모노톤 등 바디 자체 컬러 프로파일 체험",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="14" cy="12" r="3"/></svg>`,
+            scores: { VIVID: 2, MONO: 2, NOSTALGIA: 1 }
+          },
+          {
+            main: "내 미러리스 바디에 물려볼 35mm·45mm·50mm 표준 단렌즈 화각 비교",
+            sub: "원근감과 아웃포커싱 차이를 직접 파인더로 확인하기",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>`,
+            scores: { WARM: 2, CINEMA: 2 }
+          },
+          {
+            main: "좁은 카페·여행지에서도 공간 전체를 시원하게 담는 초광각·특수 렌즈",
+            sub: "17mm 초광각 및 틸트·매크로 등 개성 있는 시선 확장",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`,
+            scores: { VIVID: 2, CREATOR: 2 }
+          },
+          {
+            main: "릴스·브이로그·홈스튜디오 퀄리티를 높여줄 조명 & 그립 풀세팅",
+            sub: "지속광 조명·미니 삼각대·마운트 액세서리 원스톱 세팅",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+            scores: { CREATOR: 3 }
+          }
+        ]
+      }
+    ],
 
-  // 하단 추천 섹션 닉네임 개인화
-  document.getElementById('rec-section-title').innerText = userNickname
-    ? `그런 ${userNickname}님에게 추천할게요`
-    : `그런 당신에게 추천할게요`;
+    TOTAL: [
+      {
+        title: "[아날로그 & 디지털] 사진을 찍고 결과물을 마주할 때 가장 즐거운 순간은?",
+        sub: "두 가지 세계의 매력 중 내가 특히 애정하는 포인트를 골라주세요.",
+        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>`,
+        options: [
+          {
+            main: "현상소를 기다렸다 받아보는 설렘과 예측 불가한 필름 특유의 우연성",
+            sub: "완벽하지 않아서 더 애틋하게 남는 아날로그의 기록 방식",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/></svg>`,
+            scores: { NOSTALGIA: 3, WARM: 1 },
+            solution: "아날로그 존의 일회용·하프 카메라로 설레는 기록을 남기면서, 디지털 존의 필름 톤 콤팩트 바디를 함께 매칭하면 실패 없는 스냅과 필름 감성을 동시에 챙길 수 있습니다."
+          },
+          {
+            main: "뷰파인더로 구도와 빛을 정교하게 잡고 그 자리에서 결과물을 확인하는 쾌감",
+            sub: "내가 의도한 색감과 선예도를 정확히 구현해내는 디지털의 즐거움",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`,
+            scores: { CINEMA: 2, CREATOR: 2 },
+            solution: "디지털 존의 대구경 단렌즈로 주력 컷의 완성도를 확보하고, 아날로그 존의 시네마틱 필름(씨네스틸 800T)을 서브로 챙기면 같은 풍경도 두 가지 극적인 톤으로 소장할 수 있습니다."
+          },
+          {
+            main: "같은 장면을 필름과 디지털 두 가지 시선으로 모두 담아 비교해보는 재미",
+            sub: "아날로그의 질감과 디지털의 선명함을 넘나드는 하이브리드 포토 라이프",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg>`,
+            scores: { WARM: 2, VIVID: 2, MONO: 1 },
+            solution: "평소에는 가벼운 디지털 콤팩트나 단렌즈로 일상을 빠르게 기록하고, 특별한 순간에는 그 무드에 맞는 35mm 컬러·흑백 필름 한 롤을 더해 입체적인 아카이브를 만들어보세요."
+          },
+          {
+            main: "조명·스트랩·가방 등 감각적인 촬영 소품을 세팅하고 나만의 룩을 완성할 때",
+            sub: "결과물뿐 아니라 찍는 과정 자체의 스타일과 디테일을 즐기는 타입",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg>`,
+            scores: { CREATOR: 2, MONO: 2 },
+            solution: "포켓 LED 조명과 미니 삼각대로 촬영 환경의 완성도를 높이고, 아날로그와 디지털 바디 모두에 호환되는 모듈형 그립·스트랩을 매칭하면 촬영 효율이 배가됩니다."
+          }
+        ]
+      },
+      {
+        title: "[아날로그 & 디지털] 오늘 팝업에서 가장 먼저 발길이 향할 것 같은 코너는?",
+        sub: "양쪽 존의 핵심 체험 포인트 중 가장 궁금한 곳을 골라주세요.",
+        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+        options: [
+          {
+            main: "필름별 실제 색감 작례 비교 보드 & 1:1 필름 추천 Bar",
+            sub: "코닥·일포드·씨네스틸의 실제 결과물 차이를 눈으로 비교하기",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>`,
+            scores: { NOSTALGIA: 2, WARM: 2, MONO: 1 }
+          },
+          {
+            main: "리코 GR·시그마 렌즈·펜탁스 17 등 인기 바디 직접 터치 & 시연존",
+            sub: "그립감과 파인더 시야, 셔터감을 직접 만져보고 비교하기",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+            scores: { VIVID: 2, CINEMA: 2 }
+          },
+          {
+            main: "포켓 LED 조명·삼각대 등 1인 크리에이터 데모 테이블",
+            sub: "빛의 색온도 변화와 컴팩트 스튜디오 세팅 직접 조작해보기",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+            scores: { CREATOR: 3 }
+          },
+          {
+            main: "단합팀 셀러들의 빈티지 바디·필름 굿즈 & 공통 카메라 액세서리 존",
+            sub: "희소 아이템과 스트랩·파우치 등 취향 소품 구경하기",
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+            scores: { MONO: 2, NOSTALGIA: 2 }
+          }
+        ]
+      }
+    ]
+  };
 
-  const tagsEl = document.getElementById('res-tags');
-  tagsEl.innerHTML = data.tags.map(t => `<span class="c-tag">${t}</span>`).join('');
+  /* ═══════════════════════════════════════════════════════════════
+     6가지 취향 무드 데이터 & 매칭 아이템
+  ═══════════════════════════════════════════════════════════════ */
+  const MOOD_TYPES = {
+    WARM: {
+      code: "MOOD #01 · WARM",
+      name: "햇살을 모으는 골든아워 기록가",
+      desc: "부드러운 오후의 햇살, 소중한 사람의 자연스러운 미소, 일상의 온기를 포근하게 담아내는 시선을 가졌습니다. 과장되지 않으면서도 마음이 편안해지는 따뜻한 색감이 당신의 시그니처입니다.",
+      tags: ["#골든아워", "#따뜻한피부톤", "#일상스냅", "#부드러운빛"],
+      palette: ["#FACC15", "#FB923C", "#FEF3C7", "#78350F"],
+      paletteLabel: "WARM AMBER TONE",
+      svg: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="76" fill="#FEF3C7" stroke="#141414" stroke-width="3"/>
+        <circle cx="100" cy="92" r="34" fill="#FACC15" stroke="#141414" stroke-width="3"/>
+        <path d="M36 132C58 114 84 114 100 126C116 138 142 136 164 118" stroke="#141414" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M48 150C72 136 128 136 152 150" stroke="#FB923C" stroke-width="4" stroke-linecap="round"/>
+        <rect x="74" y="24" width="52" height="20" rx="10" fill="#FFF" stroke="#141414" stroke-width="2.5"/>
+        <text x="100" y="38" font-size="10" font-weight="900" fill="#141414" text-anchor="middle" font-family="sans-serif">GOLDEN 4PM</text>
+      </svg>`,
+      products: [
+        {
+          zone: "ANALOG",
+          imgKey: "kodak_gold",
+          brand: "KODAK",
+          name: "코닥 골드 200 (35mm 컬러 필름)",
+          reason: "오후 햇살과 인물의 피부 톤을 가장 포근하고 황금빛으로 표현하는 베스트셀러 필름입니다.",
+          tip: "추천 환경: 맑은 날 오후 3~5시 자연광 스냅",
+          rental: false
+        },
+        {
+          zone: "ANALOG",
+          imgKey: "kodak_portra",
+          brand: "KODAK PROFESSIONAL",
+          name: "코닥 포트라 400 (인물·감성 필름)",
+          reason: "부드러운 파스텔 계조와 넓은 노출 관용도로 실내외 어디서든 실패 없는 따뜻한 톤을 보여줍니다.",
+          tip: "추천 환경: 인물 포트레이트 · 카페 자연광",
+          rental: false
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "sigma_lens",
+          brand: "SIGMA",
+          name: "SIGMA 45mm F2.8 DG DN | C",
+          reason: "눈으로 보는 시선과 가장 닮은 표준 화각에 부드러운 배경 흐림을 더해 일상 스냅에 최적화되어 있습니다.",
+          tip: "현장 시연: 디지털 Bar 마운트 테스트 가능",
+          rental: true
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "ricoh_gr",
+          brand: "RICOH",
+          name: "RICOH GR 시리즈 (포지티브 필름 룩)",
+          reason: "주머니에 들어가는 가벼운 무게로 필름처럼 깊고 따뜻한 스냅 톤을 즉시 완성합니다.",
+          tip: "현장 시연: 포지티브 필름 컬러 프로파일 체험",
+          rental: true
+        }
+      ]
+    },
 
-  updateZoneTabs();
-  renderProductCards();
-}
+    CINEMA: {
+      code: "MOOD #02 · CINEMA",
+      name: "밤과 빛을 연출하는 시네마틱 디렉터",
+      desc: "해 질 녘 블루아워와 도시의 불빛, 극적인 명암 대비 속에서 한 편의 영화 같은 장면을 포착하는 감각파입니다. 빛의 번짐과 얕은 심도를 활용해 서사가 느껴지는 프레임을 만듭니다.",
+      tags: ["#시네마틱", "#블루아워", "#야간스냅", "#얕은심도"],
+      palette: ["#0F172A", "#38BDF8", "#EF4444", "#FACC15"],
+      paletteLabel: "NIGHT NEON TONE",
+      svg: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="26" y="34" width="148" height="132" rx="14" fill="#0F172A" stroke="#141414" stroke-width="3"/>
+        <circle cx="100" cy="100" r="38" fill="#1E293B" stroke="#38BDF8" stroke-width="3"/>
+        <circle cx="100" cy="100" r="18" fill="#EF4444"/>
+        <circle cx="100" cy="100" r="7" fill="#FFF"/>
+        <line x1="26" y1="54" x2="174" y2="54" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 6"/>
+        <line x1="26" y1="146" x2="174" y2="146" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 6"/>
+      </svg>`,
+      products: [
+        {
+          zone: "ANALOG",
+          imgKey: "cinestill_800t",
+          brand: "CINESTILL",
+          name: "씨네스틸 800T (고감도 시네마 필름)",
+          reason: "영화 촬영용 필름을 기반으로 제작되어 야간 네온사인과 가로등 주위로 붉은 빛번짐(할레이션)이 예술적으로 표현됩니다.",
+          tip: "추천 환경: 야간 스트리트 · 비 오는 밤 · 블루아워",
+          rental: false
+        },
+        {
+          zone: "ANALOG",
+          imgKey: "pentax_17",
+          brand: "PENTAX",
+          name: "PENTAX 17 (하프 프레임 필름카메라)",
+          reason: "세로 프레임 비율로 영화 스토리보드처럼 연속된 두 장면을 엮어 감각적인 시퀀스를 기록할 수 있습니다.",
+          tip: "현장 체험: 아날로그 Bar 실물 조작 가능",
+          rental: true
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "sigma_lens",
+          brand: "SIGMA",
+          name: "SIGMA 35mm / 50mm F1.4 DG DN | Art",
+          reason: "F1.4의 압도적인 밝기와 아름다운 보케로 어두운 밤거리에서도 피사체를 영화 주인공처럼 분리해냅니다.",
+          tip: "현장 시연: 디지털 Bar 개방 조리개 시연",
+          rental: true
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "pocket_light",
+          brand: "HARLOWE & ZHIYUN",
+          name: "컴팩트 시네마 포켓 조명 (색온도 조절)",
+          reason: "어두운 환경에서도 인물의 눈빛과 질감을 살려주는 미니 지속광 조명으로 시네마틱 무드를 완성합니다.",
+          tip: "현장 시연: 광량·색온도 실시간 테스트",
+          rental: true
+        }
+      ]
+    },
 
-function filterZone(zone) {
-  currentZoneFilter = zone;
-  updateZoneTabs();
-  renderProductCards();
-}
+    MONO: {
+      code: "MOOD #03 · MONO",
+      name: "빛과 그림자를 읽는 모노크롬 관찰자",
+      desc: "화려한 색채를 덜어냈을 때 비로소 보이는 피사체의 표정, 선과 그림자, 질감의 깊이를 사랑하는 타입입니다. 차분하고 단단한 시선으로 오래 보아도 질리지 않는 기록을 남깁니다.",
+      tags: ["#흑백미학", "#빛과그림자", "#스트리트스냅", "#클래식"],
+      palette: ["#141414", "#525252", "#A3A3A3", "#F5F5F5"],
+      paletteLabel: "CLASSIC SILVER TONE",
+      svg: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="74" fill="#F5F5F5" stroke="#141414" stroke-width="3"/>
+        <path d="M100 26A74 74 0 0 1 100 174Z" fill="#141414"/>
+        <circle cx="100" cy="100" r="28" fill="#FFF" stroke="#141414" stroke-width="3"/>
+        <path d="M100 72A28 28 0 0 0 100 128Z" fill="#141414"/>
+      </svg>`,
+      products: [
+        {
+          zone: "ANALOG",
+          imgKey: "ilford_hp5",
+          brand: "ILFORD",
+          name: "일포드 HP5 Plus 400 (클래식 흑백 필름)",
+          reason: "풍부한 회색조 계조와 묵직한 입자감으로 거리 스냅과 인물 사진에 깊은 서사를 부여하는 정통 흑백 필름입니다.",
+          tip: "추천 환경: 흐린 날 · 건축물 그림자 · 인물",
+          rental: false
+        },
+        {
+          zone: "ANALOG",
+          imgKey: "pentax_17",
+          brand: "PENTAX",
+          name: "PENTAX 17 (클래식 존 포커스)",
+          reason: "직관적인 목측식 거리 조절과 기계식 레버 감각으로 셔터를 누르는 본질적인 손맛을 선사합니다.",
+          tip: "현장 체험: 아날로그 Bar 와인딩 레버 체험",
+          rental: true
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "ricoh_gr",
+          brand: "RICOH",
+          name: "RICOH GR IIIx (하드 모노톤 스냅)",
+          reason: "거리 사진가들이 사랑하는 40mm 화각과 묵직한 '하드 모노톤' 프로파일로 0.3초 만에 결정적 순간을 포착합니다.",
+          tip: "현장 시연: 하드 모노톤 흑백 필터 체험",
+          rental: true
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "sigma_lens",
+          brand: "SIGMA",
+          name: "SIGMA 35mm F2 DG DN | C (메탈 경통)",
+          reason: "정교한 조리개 링과 클래식한 디자인으로 흑백 스트리트 촬영 시 조작의 즐거움을 극대화합니다.",
+          tip: "현장 시연: 조리개 링 직관 조작 체험",
+          rental: true
+        }
+      ]
+    },
 
-function updateZoneTabs() {
-  const allItems = PERSONA_DATA[currentPersonaKey].items;
-  document.getElementById('tab-ALL').innerText = `전체 추천 (${allItems.length})`;
+    VIVID: {
+      code: "MOOD #04 · VIVID",
+      name: "순간의 색채를 포착하는 비비드 트래블러",
+      desc: "여행지의 푸른 하늘, 계절의 쨍한 꽃, 그날의 생동감 넘치는 에너지를 선명하고 맑은 색채로 기록하는 타입입니다. 보기만 해도 기분이 맑아지는 투명한 컬러감이 당신의 강점입니다.",
+      tags: ["#선명한발색", "#여행기록", "#청량한색감", "#초고화질"],
+      palette: ["#2563EB", "#10B981", "#FACC15", "#EF4444"],
+      paletteLabel: "CRYSTAL VIVID TONE",
+      svg: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="28" y="28" width="144" height="144" rx="20" fill="#DBEAFE" stroke="#141414" stroke-width="3"/>
+        <circle cx="74" cy="76" r="24" fill="#FACC15" stroke="#141414" stroke-width="3"/>
+        <path d="M28 140L76 96L114 130L144 104L172 134V152C172 163 163 172 152 172H48C37 172 28 163 28 152V140Z" fill="#10B981" stroke="#141414" stroke-width="3"/>
+      </svg>`,
+      products: [
+        {
+          zone: "ANALOG",
+          imgKey: "kodak_ektar",
+          brand: "KODAK PROFESSIONAL",
+          name: "코닥 엑타 100 (초미립자 고채도 필름)",
+          reason: "세계에서 가장 고운 입자와 강렬하고 선명한 원색 발색으로 풍경·여행 사진에서 압도적인 디테일을 보여줍니다.",
+          tip: "추천 환경: 맑은 낮 · 바다 · 여행지 풍경",
+          rental: false
+        },
+        {
+          zone: "ANALOG",
+          imgKey: "kodak_gold",
+          brand: "KODAK",
+          name: "코닥 컬러플러스 200 / 울트라맥스 400",
+          reason: "경쾌하고 맑은 발색으로 여행 중 마주치는 다채로운 간판과 거리의 색감을 생생하게 담아냅니다.",
+          tip: "추천 환경: 데일리 야외 활동 · 주말 나들이",
+          rental: false
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "sigma_lens",
+          brand: "SIGMA",
+          name: "SIGMA 17mm F4 / 20-60mm 광각·표준 렌즈",
+          reason: "광활한 여행지 풍경부터 인물 스냅까지 왜곡 없이 선명하고 청량한 화질로 담아내는 만능 렌즈입니다.",
+          tip: "현장 시연: 광각 화각 비교 테스트 가능",
+          rental: true
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "ricoh_gr",
+          brand: "RICOH",
+          name: "RICOH GR III (비비드 스트리트 스냅)",
+          reason: "여행 가방 무게를 획기적으로 줄이면서도 APS-C 대형 센서의 쨍하고 투명한 색감을 보장합니다.",
+          tip: "현장 시연: 한 손 스냅 그립감 체험",
+          rental: true
+        }
+      ]
+    },
 
-  ['ALL', 'ANALOG', 'DIGITAL'].forEach(z => {
-    const btn = document.getElementById(`tab-${z}`);
-    if (z === currentZoneFilter) btn.classList.add('active');
-    else btn.classList.remove('active');
-  });
-}
+    CREATOR: {
+      code: "MOOD #05 · CREATOR",
+      name: "빛과 프레임을 설계하는 감각적 크리에이터",
+      desc: "단순한 기록을 넘어 구도, 조명, 앵글까지 나만의 콘셉트로 완성해내는 디렉터형 포토그래퍼입니다. 사진과 영상, 데스크테리어와 라이프스타일 콘텐츠까지 세련된 완성도를 추구합니다.",
+      tags: ["#조명연출", "#콘텐츠크리에이터", "#정교한디테일", "#영상·사진"],
+      palette: ["#FF4800", "#141414", "#38BDF8", "#F4F1EA"],
+      paletteLabel: "STUDIO PRO TONE",
+      svg: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="30" y="36" width="140" height="112" rx="12" fill="#FF4800" stroke="#141414" stroke-width="3"/>
+        <circle cx="100" cy="92" r="32" fill="#FFF" stroke="#141414" stroke-width="3"/>
+        <polygon points="93,80 115,92 93,104" fill="#141414"/>
+        <rect x="64" y="156" width="72" height="14" rx="4" fill="#141414"/>
+      </svg>`,
+      products: [
+        {
+          zone: "DIGITAL",
+          imgKey: "pocket_light",
+          brand: "HARLOWE & ZHIYUN",
+          name: "포켓 LED 지속광 조명 시리즈",
+          reason: "한 손에 들어오는 컴팩트한 사이즈로 카페 테이블, 제품 촬영, 릴스·브이로그의 퀄리티를 단숨에 끌어올립니다.",
+          tip: "현장 시연: 디지털 Bar 조명 컬러·밝기 시연",
+          rental: true
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "joby_tripod",
+          brand: "JOBY",
+          name: "JOBY 고릴라포드 & 크리에이터 마운트",
+          reason: "어디서든 자유로운 앵글 고정과 스마트폰·미러리스 하이브리드 촬영을 지원하는 필수 크리에이터 액세서리입니다.",
+          tip: "현장 체험: 신제품 그립·마운트 조합 체험",
+          rental: false
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "manfrotto_gear",
+          brand: "MANFROTTO & GITZO",
+          name: "맨프로토 · 짓조 경량 트래블 삼각대",
+          reason: "장노출 야경, 타임랩스, 정교한 구도 세팅 시 흔들림 없는 완벽한 지지력을 제공합니다.",
+          tip: "현장 시연: 카본 경량 무게 및 헤드 조작 체험",
+          rental: false
+        },
+        {
+          zone: "ANALOG",
+          imgKey: "cinestill_800t",
+          brand: "CINESTILL",
+          name: "씨네스틸 800T / 400D (크리에이티브 필름)",
+          reason: "디지털 작업물 사이에 감각적인 아날로그 텍스처 컷을 더해 포트폴리오의 무드를 한층 입체적으로 만듭니다.",
+          tip: "추천 활용: 앨범 커버 · 무드보드 · 서브 컷",
+          rental: false
+        }
+      ]
+    },
 
-function renderProductCards() {
-  const allItems = PERSONA_DATA[currentPersonaKey].items;
-  const filtered = currentZoneFilter === 'ALL'
-    ? allItems
-    : allItems.filter(item => item.zone === currentZoneFilter);
+    NOSTALGIA: {
+      code: "MOOD #06 · NOSTALGIA",
+      name: "우연과 설렘을 즐기는 아날로그 수집가",
+      desc: "완벽하게 계산된 결과물보다 현상소를 기다리는 두근거림, 필름 한 컷의 우연성, 시간이 지나 꺼내볼 때 더 애틋해지는 기억의 온도를 소중히 여기는 낭만파입니다.",
+      tags: ["#필름입문", "#현상의설렘", "#일회용카메라", "#추억수집"],
+      palette: ["#FFD233", "#F472B6", "#60A5FA", "#FAF8F4"],
+      paletteLabel: "RETRO MEMORY TONE",
+      svg: `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="34" y="42" width="132" height="116" rx="12" fill="#FFD233" stroke="#141414" stroke-width="3"/>
+        <rect x="48" y="56" width="26" height="16" rx="3" fill="#FFF" stroke="#141414" stroke-width="2.5"/>
+        <circle cx="106" cy="102" r="28" fill="#141414"/>
+        <circle cx="106" cy="102" r="13" fill="#F472B6" stroke="#FFF" stroke-width="2.5"/>
+        <rect x="136" y="56" width="16" height="16" rx="4" fill="#FF4800" stroke="#141414" stroke-width="2.5"/>
+      </svg>`,
+      products: [
+        {
+          zone: "ANALOG",
+          imgKey: "disposable_cam",
+          brand: "KODAK & ILFORD",
+          name: "일회용 필름 카메라 (펀세이버 / 흑백)",
+          reason: "복잡한 설정 없이 플래시만 켜고 셔터를 누르면 되는 가장 직관적이고 설레는 아날로그 입문 아이템입니다.",
+          tip: "추천 환경: 친구들과의 파티 · 여행 · 피크닉",
+          rental: false
+        },
+        {
+          zone: "ANALOG",
+          imgKey: "pentax_17",
+          brand: "PENTAX",
+          name: "PENTAX 17 (하프 프레임 입문 바디)",
+          reason: "필름 한 롤(36방)으로 72장을 찍을 수 있어 필름 가격 부담은 줄이고 매일 기록하는 재미는 두 배로 늘려줍니다.",
+          tip: "현장 체험: 아날로그 Bar 실물 대여·체험 가능",
+          rental: true
+        },
+        {
+          zone: "ANALOG",
+          imgKey: "kodak_gold",
+          brand: "KODAK",
+          name: "코닥 울트라맥스 400 (올라운드 필름)",
+          reason: "실내와 야외, 흐린 날과 맑은 날을 가리지 않고 안정적인 결과물을 보여주는 실패 없는 만능 필름입니다.",
+          tip: "추천 활용: 첫 필름 카메라 입문용 추천 1순위",
+          rental: false
+        },
+        {
+          zone: "DIGITAL",
+          imgKey: "ricoh_gr",
+          brand: "RICOH",
+          name: "RICOH GR 시리즈 (레트로 스냅 톤)",
+          reason: "필름 카메라처럼 가볍게 주머니에 넣고 다니면서 아날로그 감성의 색감을 디지털로 간편하게 저장할 수 있습니다.",
+          tip: "현장 시연: 디지털 Bar 레트로 색감 비교",
+          rental: true
+        }
+      ]
+    }
+  };
 
-  const grid = document.getElementById('product-visual-grid');
-  grid.innerHTML = filtered.map(item => {
-    const zoneLabel = item.zone === 'ANALOG' ? '🎞️ 아날로그 존' : '📷 디지털 존';
-    const zoneClass = item.zone === 'ANALOG' ? 'analog' : 'digital';
-    const rentalBadge = isRentalAvailable(item.name)
-      ? `<span class="rental-pill">✔ 현장 대여 가능</span>`
-      : ``;
-    const imgSrc = getProductImgSrc(item.imgKey);
+  /* 현장 대여 가능 품목 리스트 */
+  const RENTAL_ITEMS = [
+    { zone: "디지털 존", name: "RICOH GR III / GR IIIx", desc: "하이엔드 포켓 스냅 카메라 (필름 시뮬레이션 체험)" },
+    { zone: "디지털 존", name: "SIGMA 35mm / 45mm / 50mm 단렌즈", desc: "E·L·X 마운트별 단렌즈 화각 및 보케 시연" },
+    { zone: "디지털 존", name: "HARLOWE & ZHIYUN 포켓 조명", desc: "미니 LED 지속광 조명 및 컬러 필터 체험" },
+    { zone: "아날로그 존", name: "PENTAX 17 하프 프레임 카메라", desc: "세로 프레임 필름 카메라 실물 조작 및 체험" }
+  ];
 
-    return `
-      <div class="prod-visual-card">
-        <div>
-          <div class="prod-top-badges">
-            <span class="zone-pill ${zoneClass}">${zoneLabel}</span>
-            ${rentalBadge}
-          </div>
-          <div class="prod-photo-box">
-            <img src="${imgSrc}" alt="${item.name}" loading="lazy" />
-          </div>
-          <div class="prod-cat-caption">${item.cat}</div>
-          <div class="prod-title-text">${item.name}</div>
+  /* ═══════════════════════════════════════════════════════════════
+     앱 상태 & 인터랙션 로직
+  ═══════════════════════════════════════════════════════════════ */
+  let userNickname = "";
+  let selectedPath = "TOTAL"; // ANALOG | DIGITAL | TOTAL
+  let activeQuestions = [];   // COMMON_QUESTIONS(5) + PATH_SPECIFIC_QUESTIONS[path](2)
+  let currentStep = 0;        // 0: 경로선택, 1~7: 문항
+  let answers = [];
+  let currentMoodKey = "WARM";
+  let currentZoneFilter = "ALL";
+  let idleSeconds = 90;
+  let idleInterval = null;
+
+  const PATH_LABELS = {
+    ANALOG: { text: "🎞️ ANALOG 경로", cls: "analog" },
+    DIGITAL: { text: "📷 DIGITAL 경로", cls: "digital" },
+    TOTAL: { text: "✨ ANALOG + DIGITAL 경로", cls: "total" }
+  };
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function startFlow() {
+    const rawNick = document.getElementById('nicknameInput').value.trim();
+    userNickname = rawNick || "기록가";
+    currentStep = 0;
+    answers = [];
+    activeQuestions = [];
+    showScreen('screen-quiz');
+    renderQuizStep();
+  }
+
+  function selectPath(path) {
+    selectedPath = path;
+    activeQuestions = [...COMMON_QUESTIONS, ...PATH_SPECIFIC_QUESTIONS[path]];
+    answers = new Array(activeQuestions.length).fill(null);
+    currentStep = 1;
+    renderQuizStep();
+  }
+
+  function renderQuizStep() {
+    const stepBadge = document.getElementById('stepBadge');
+    const pathPill = document.getElementById('pathPillTag');
+    const progressFill = document.getElementById('progressFill');
+    const stepCount = document.getElementById('stepCount');
+    const pathBox = document.getElementById('step-path-select');
+    const qBox = document.getElementById('step-question');
+
+    if (currentStep === 0) {
+      stepBadge.textContent = "STEP 00";
+      pathPill.style.display = "none";
+      progressFill.style.width = "6%";
+      stepCount.textContent = "탐색 방향";
+      pathBox.style.display = "block";
+      qBox.style.display = "none";
+      return;
+    }
+
+    pathBox.style.display = "none";
+    qBox.style.display = "block";
+
+    const pInfo = PATH_LABELS[selectedPath];
+    pathPill.style.display = "inline-block";
+    pathPill.textContent = pInfo.text;
+    pathPill.className = `path-pill-tag ${pInfo.cls}`;
+
+    const total = activeQuestions.length; // 7
+    const qIdx = currentStep - 1;
+    const qData = activeQuestions[qIdx];
+
+    stepBadge.textContent = `STEP 0${currentStep}`;
+    progressFill.style.width = `${Math.round((currentStep / total) * 100)}%`;
+    stepCount.textContent = `${currentStep} / ${total}`;
+
+    document.getElementById('qIconBox').innerHTML = qData.icon;
+    document.getElementById('qTitle').textContent = qData.title;
+    document.getElementById('qSub').textContent = qData.sub;
+
+    const list = document.getElementById('optionsList');
+    list.innerHTML = "";
+    qData.options.forEach((opt, optIdx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn' + (answers[qIdx] === optIdx ? ' selected' : '');
+      btn.innerHTML = `
+        <div class="opt-icon">${opt.icon}</div>
+        <div class="opt-text">
+          <div class="opt-main">${opt.main}</div>
+          <div class="opt-sub">${opt.sub}</div>
         </div>
-        <div class="prod-mood-note">${item.note}</div>
+      `;
+      btn.onclick = () => selectOption(optIdx);
+      list.appendChild(btn);
+    });
+  }
+
+  function selectOption(optIdx) {
+    const qIdx = currentStep - 1;
+    answers[qIdx] = optIdx;
+    renderQuizStep();
+
+    setTimeout(() => {
+      if (currentStep < activeQuestions.length) {
+        currentStep++;
+        renderQuizStep();
+      } else {
+        calculateAndShowResult();
+      }
+    }, 180);
+  }
+
+  function prevQuestion() {
+    if (currentStep > 1) {
+      currentStep--;
+      renderQuizStep();
+    } else {
+      currentStep = 0;
+      renderQuizStep();
+    }
+  }
+
+  function calculateAndShowResult() {
+    const totals = { WARM: 0, CINEMA: 0, MONO: 0, VIVID: 0, CREATOR: 0, NOSTALGIA: 0 };
+
+    answers.forEach((optIdx, qIdx) => {
+      if (optIdx === null) return;
+      const scores = activeQuestions[qIdx].options[optIdx].scores;
+      for (const [k, v] of Object.entries(scores)) {
+        totals[k] = (totals[k] || 0) + v;
+      }
+    });
+
+    // 경로 선택에 따른 미세 가중치 보정
+    if (selectedPath === "ANALOG") {
+      totals.NOSTALGIA += 1;
+      totals.WARM += 1;
+    } else if (selectedPath === "DIGITAL") {
+      totals.CREATOR += 1;
+      totals.CINEMA += 1;
+    }
+
+    let bestKey = "WARM";
+    let maxVal = -1;
+    for (const [k, v] of Object.entries(totals)) {
+      if (v > maxVal) {
+        maxVal = v;
+        bestKey = k;
+      }
+    }
+
+    currentMoodKey = bestKey;
+    const mood = MOOD_TYPES[bestKey];
+
+    // Q6(인덱스 5) 경로별 특화 문항에서 선택된 맞춤 솔루션 문구 가져오기
+    const q6OptIdx = answers[5] !== null ? answers[5] : 0;
+    const solutionText = activeQuestions[5].options[q6OptIdx].solution;
+
+    // 닉네임 및 Hero 영역 반영
+    document.getElementById('resCodeChip').textContent = mood.code;
+    document.getElementById('resSvgStage').innerHTML = mood.svg;
+
+    const paletteBar = document.getElementById('resPaletteBar');
+    paletteBar.innerHTML = mood.palette.map(c => `<span class="swatch" style="background:${c}"></span>`).join('')
+      + `<span class="palette-label">${mood.paletteLabel}</span>`;
+
+    document.getElementById('resEyebrow').textContent = `${userNickname}님의 사진 취향은?`;
+    document.getElementById('resTypeName').textContent = mood.name;
+    document.getElementById('resDesc').textContent = mood.desc;
+    document.getElementById('resTags').innerHTML = mood.tags.map(t => `<span class="res-tag">${t}</span>`).join('');
+    document.getElementById('resSolutionText').textContent = solutionText;
+    document.getElementById('recHeadline').textContent = `그런 ${userNickname}님에게 추천할게요`;
+
+    // 초기 존 필터를 선택한 탐색 경로와 연동
+    currentZoneFilter = (selectedPath === "ANALOG" || selectedPath === "DIGITAL") ? selectedPath : "ALL";
+    updateZoneTabs();
+    renderProducts();
+
+    showScreen('screen-result');
+  }
+
+  function filterZone(zone) {
+    currentZoneFilter = zone;
+    updateZoneTabs();
+    renderProducts();
+  }
+
+  function updateZoneTabs() {
+    const mood = MOOD_TYPES[currentMoodKey];
+    const totalCount = mood.products.length;
+    const analogCount = mood.products.filter(p => p.zone === "ANALOG").length;
+    const digitalCount = mood.products.filter(p => p.zone === "DIGITAL").length;
+
+    document.querySelectorAll('.zone-tab').forEach(tab => {
+      const z = tab.dataset.zone;
+      tab.classList.toggle('active', z === currentZoneFilter);
+      if (z === 'ALL') tab.textContent = `전체 추천 (${totalCount})`;
+      if (z === 'ANALOG') tab.textContent = `아날로그 존 (${analogCount})`;
+      if (z === 'DIGITAL') tab.textContent = `디지털 존 (${digitalCount})`;
+    });
+  }
+
+  function renderProducts() {
+    const mood = MOOD_TYPES[currentMoodKey];
+    const grid = document.getElementById('productGrid');
+    const filtered = currentZoneFilter === "ALL"
+      ? mood.products
+      : mood.products.filter(p => p.zone === currentZoneFilter);
+
+    grid.innerHTML = filtered.map(item => {
+      const imgSrc = getProductImgSrc(item.imgKey);
+      const fallbackSrc = getProductFallbackSrc(item.imgKey);
+      const zoneLabel = item.zone === "ANALOG" ? "🎞️ ANALOG ZONE" : "📷 DIGITAL ZONE";
+      const zoneCls = item.zone === "ANALOG" ? "analog" : "digital";
+      const rentalTag = item.rental ? `<span class="rental-badge">현장 체험·대여</span>` : "";
+
+      return `
+        <article class="prod-card">
+          <div class="prod-thumb-box">
+            <span class="zone-pill ${zoneCls}">${zoneLabel}</span>
+            ${rentalTag}
+            <img src="${imgSrc}" onerror="this.onerror=null;this.src='${fallbackSrc}'" alt="${item.name}" />
+          </div>
+          <div class="prod-body">
+            <div class="prod-brand">${item.brand}</div>
+            <div class="prod-name">${item.name}</div>
+            <p class="prod-reason">${item.reason}</p>
+            <div class="prod-tip">${item.tip}</div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  /* ── 대여 품목 모달 ── */
+  function openRentalModal() {
+    const list = document.getElementById('rentalList');
+    list.innerHTML = RENTAL_ITEMS.map(r => `
+      <div class="rental-row">
+        <div>
+          <strong>${r.name}</strong>
+          <span>${r.desc}</span>
+        </div>
+        <span class="res-tag" style="flex-shrink:0;">${r.zone}</span>
       </div>
-    `;
-  }).join('');
-}
-
-function scrollToRecommend() {
-  const target = document.getElementById('recommend-anchor');
-  target.scrollIntoView({ behavior: 'smooth' });
-}
-
-function resetAll() {
-  currentStep = 0;
-  answerHistory = [];
-  idleSeconds = 0;
-  document.getElementById('user-nickname-input').value = '';
-  userNickname = '';
-  showScreen('screen-intro');
-}
-
-function resetIdleTimer() {
-  idleSeconds = 0;
-}
-['click', 'touchstart', 'scroll', 'keydown'].forEach(evt => {
-  window.addEventListener(evt, resetIdleTimer, { passive: true });
-});
-
-setInterval(() => {
-  const isIntro = document.getElementById('screen-intro').classList.contains('active');
-  const timerEl = document.getElementById('idle-timer-text');
-  if (isIntro) {
-    idleSeconds = 0;
-    timerEl.innerText = 'TOUCH TO START';
-    return;
+    `).join('');
+    document.getElementById('rentalModal').classList.add('open');
   }
-  idleSeconds++;
-  const remain = Math.max(0, IDLE_LIMIT - idleSeconds);
-  timerEl.innerText = remain <= 20 ? `${remain}초 후 처음 화면으로 돌아갑니다` : 'AUTO RESET ON';
-  if (idleSeconds >= IDLE_LIMIT) {
-    resetAll();
+
+  function closeRentalModal() {
+    document.getElementById('rentalModal').classList.remove('open');
   }
-}, 1000);
+
+  /* ── 전체 초기화 및 키오스크 90초 유휴 자동 리셋 ── */
+  function resetAll() {
+    userNickname = "";
+    selectedPath = "TOTAL";
+    activeQuestions = [];
+    currentStep = 0;
+    answers = [];
+    document.getElementById('nicknameInput').value = "";
+    closeRentalModal();
+    showScreen('screen-intro');
+    resetIdleTimer();
+  }
+
+  function resetIdleTimer() {
+    idleSeconds = 90;
+    const el = document.getElementById('idleTimer');
+    if (el) el.textContent = `${idleSeconds}s`;
+  }
+
+  function initKioskIdleWatcher() {
+    ['click', 'touchstart', 'mousemove', 'keydown'].forEach(evt => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+
+    idleInterval = setInterval(() => {
+      const isIntro = document.getElementById('screen-intro').classList.contains('active');
+      if (isIntro) {
+        resetIdleTimer();
+        return;
+      }
+      idleSeconds--;
+      const el = document.getElementById('idleTimer');
+      if (el) el.textContent = `${Math.max(0, idleSeconds)}s`;
+
+      if (idleSeconds <= 0) {
+        resetAll();
+      }
+    }, 1000);
+  }
+
+  initKioskIdleWatcher();
 </script>
 </body>
 </html>
