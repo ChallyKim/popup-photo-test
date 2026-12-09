@@ -1,190 +1,1135 @@
-// 1. 전체 상품 카탈로그 (29종: Laowa, Wandrd, Manfrotto, Gitzo, Zhiyun, Harlowe, Ricoh, Sigma, 전체 Film 포함)
-const PRODUCT_CATALOG_IMAGES = {
-  // === [ANALOG: KODAK COLOR FILM] ===
-  KODAK_COLORPLUS_200: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK COLORPLUS 200", "SAEKI MALL · WARM DAILY FILM", "#F59E0B")
-  },
-  KODAK_GOLD_200: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK GOLD 200", "SAEKI MALL · GOLDEN HOUR FILM", "#D97706")
-  },
-  KODAK_ULTRAMAX_400: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK ULTRAMAX 400", "SAEKI MALL · ALL-ROUND 400 FILM", "#EA580C")
-  },
-  KODAK_PORTRA: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK PORTRA 400 / 800", "SAEKI MALL · PRO PORTRAIT FILM", "#C2410C")
-  },
-  KODAK_EKTAR: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK EKTAR 100", "SAEKI MALL · VIVID LANDSCAPE FILM", "#DC2626")
-  },
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>나의 사진 취향 찾기 | TWO LENSES, ONE TASTE</title>
+  <style>
+    :root {
+      --bg-dark: #111315;
+      --card-bg: #1A1D21;
+      --card-border: #2C3138;
+      --text-main: #F3F4F6;
+      --text-sub: #9CA3AF;
+      --accent-analog: #D97706;
+      --accent-analog-soft: rgba(217, 119, 6, 0.14);
+      --accent-digital: #0284C7;
+      --accent-digital-soft: rgba(2, 132, 199, 0.14);
+      --danger: #EF4444;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
 
-  // === [ANALOG: CINESTILL & SPECIAL COLOR FILM] ===
-  CINESTILL_800T: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("CINESTILL 800T", "SAEKI MALL · NIGHT CINEMA FILM", "#0284C7")
-  },
-  CINESTILL_400D: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("CINESTILL 400D", "SAEKI MALL · DAYLIGHT CINEMA FILM", "#0369A1")
-  },
-  HARMAN_PHOENIX_200: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("HARMAN PHOENIX 200", "SAEKI MALL · EXPERIMENTAL COLOR", "#E11D48")
-  },
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+    }
 
-  // === [ANALOG: ILFORD & KENTMERE B&W FILM] ===
-  ILFORD_HP5: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("ILFORD HP5 PLUS 400", "SAEKI MALL · CLASSIC B&W FILM", "#334155")
-  },
-  ILFORD_XP2: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("ILFORD XP2 SUPER 400", "SAEKI MALL · FINE GRAIN B&W FILM", "#475569")
-  },
-  KENTMERE_400: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KENTMERE PAN 400", "SAEKI MALL · STREET B&W FILM", "#1E293B")
-  },
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 16px 48px;
+    }
 
-  // === [ANALOG: FILM CAMERAS & SINGLE USE] ===
-  PENTAX_17: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("PENTAX 17 HALF-FRAME", "SAEKI MALL · ANALOG CAMERA", "#78350F")
-  },
-  KODAK_FUNSAVER: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("KODAK FUNSAVER", "SAEKI MALL · SINGLE USE CAMERA", "#B45309")
-  },
-  ILFORD_SINGLE_USE: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("ILFORD XP2 / HP5 SINGLE USE", "SAEKI MALL · B&W SINGLE USE", "#0F172A")
-  },
-  LOMOGRAPHY_SIMPLE: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("LOMOGRAPHY SIMPLE USE", "SAEKI MALL · COLOR GEL SINGLE USE", "#9333EA")
-  },
+    .app-container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
 
-  // === [DIGITAL: CAMERAS & LENSES (SIGMA, LAOWA, RICOH)] ===
-  SIGMA_BF: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA BF FULL-FRAME", "SAEKI MALL · MINIMAL DIGITAL BODY", "#111827")
-  },
-  RICOH_GR: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("RICOH GR III / IIIx", "SAEKI MALL · SNAP DIGITAL CAMERA", "#27272A")
-  },
-  SIGMA_45: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA 45mm F2.8 DG", "SAEKI MALL · I-SERIES COMPACT LENS", "#374151")
-  },
-  SIGMA_24: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA 24mm F2 DG", "SAEKI MALL · WIDE I-SERIES LENS", "#4B5563")
-  },
-  SIGMA_ART_35: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA 35mm / 50mm F1.2 Art", "SAEKI MALL · ART PRIME LENS", "#1F2937")
-  },
-  SIGMA_ZOOM: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("SIGMA 24-70mm / 20-60mm", "SAEKI MALL · ALL-ROUND ZOOM LENS", "#18181B")
-  },
-  LAOWA_MACRO_WIDE: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("LAOWA MACRO & ULTRA-WIDE", "SAEKI MALL · SPECIALTY OPTICS", "#0F766E")
-  },
+    .brand-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-sub);
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+    }
 
-  // === [DIGITAL & GEAR: LIGHTING, TRIPODS, BAGS] ===
-  HARLOWE_LIGHT: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("HARLOWE VINTAGE LIGHT", "SAEKI MALL · RETRO STUDIO LIGHT", "#92400E")
-  },
-  ZHIYUN_LIGHT: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("ZHIYUN MOLUS / FIVERAY", "SAEKI MALL · POCKET CREATOR LIGHT", "#0369A1")
-  },
-  GITZO_TRIPOD: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("GITZO TRAVELER CARBON", "SAEKI MALL · HIGH-END TRIPOD", "#1E293B")
-  },
-  MANFROTTO_TRIPOD: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("MANFROTTO BEFREE / 190", "SAEKI MALL · VERSATILE TRIPOD", "#991B1B")
-  },
-  WANDRD_PRVKE: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("WANDRD PRVKE BACKPACK", "SAEKI MALL · CREATOR CAMERA BAG", "#065F46")
-  },
-  WANDRD_SLING: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("WANDRD ROGUE SLING", "SAEKI MALL · DAILY CAMERA SLING", "#115E59")
-  },
-  JOBY_CREATOR: {
-    imgUrl: "",
-    fallback: makeFallbackProductPhoto("JOBY GORILLAPOD & GRIP", "SAEKI MALL · MOBILE & VLOG GEAR", "#B91C1C")
-  }
-};
+    .brand-badge {
+      background: #262A30;
+      color: #E5E7EB;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
 
-// 2. 8대 세부 취향 유형(Persona) 매칭 데이터 (3인 동반 방문 시에도 다양한 결과 도출)
-const TASTE_MATCHING_PROFILES = {
-  SUNLIT_DAILY: {
-    badge: "TYPE 01 · WARM DAILY",
-    title: "햇살 머금은 일상의 기록가",
-    summary: "오후의 따뜻한 햇살 아래 카페와 산책길의 포근한 온도를 남기는 감성파입니다.",
-    analogProducts: ["KODAK_GOLD_200", "KODAK_COLORPLUS_200"],
-    digitalProducts: ["RICOH_GR", "WANDRD_SLING"]
-  },
-  NOSTALGIA_SNAP: {
-    badge: "TYPE 02 · CASUAL SNAP",
-    title: "가벼운 발걸음의 감성 수집가",
-    summary: "무거운 장비 대신 주머니 속 가벼운 카메라로 예기치 못한 순간을 수집합니다.",
-    analogProducts: ["KODAK_FUNSAVER", "PENTAX_17"],
-    digitalProducts: ["SIGMA_45", "JOBY_CREATOR"]
-  },
-  NEON_DIRECTOR: {
-    badge: "TYPE 03 · NIGHT CINEMA",
-    title: "네온 아래 밤의 시네마 디렉터",
-    summary: "어둠이 내린 도시의 불빛과 네온사인을 영화의 한 장면처럼 담아내는 연출가입니다.",
-    analogProducts: ["CINESTILL_800T", "KODAK_ULTRAMAX_400"],
-    digitalProducts: ["SIGMA_ART_35", "ZHIYUN_LIGHT"]
-  },
-  RETRO_STUDIO: {
-    badge: "TYPE 04 · MOOD LIGHTING",
-    title: "빛을 빚어내는 빈티지 연출가",
-    summary: "실내 무드 조명과 세심한 빛의 각도로 인물의 깊은 분위기를 완성합니다.",
-    analogProducts: ["CINESTILL_400D", "LOMOGRAPHY_SIMPLE"],
-    digitalProducts: ["HARLOWE_LIGHT", "MANFROTTO_TRIPOD"]
-  },
-  SHADOW_ARCHIVIST: {
-    badge: "TYPE 05 · STREET MONO",
-    title: "빛과 그림자의 고독한 아카이브",
-    summary: "화려한 색을 덜어낸 흑백의 명암과 거리의 결정적 순간에 집중하는 시선입니다.",
-    analogProducts: ["ILFORD_HP5", "KENTMERE_400"],
-    digitalProducts: ["RICOH_GR", "SIGMA_24"]
-  },
-  MACRO_ARCHITECT: {
-    badge: "TYPE 06 · TEXTURE & OPTICS",
-    title: "디테일을 탐구하는 정밀한 시선",
-    summary: "건축물의 기하학적 선과 피사체의 미세한 질감을 독창적인 화각으로 포착합니다.",
-    analogProducts: ["ILFORD_XP2", "ILFORD_SINGLE_USE"],
-    digitalProducts: ["LAOWA_MACRO_WIDE", "GITZO_TRIPOD"]
-  },
-  VIVID_EXPLORER: {
-    badge: "TYPE 07 · VIVID ADVENTURE",
-    title: "푸른 하늘을 달리는 비비드 탐험가",
-    summary: "맑은 날의 쨍한 채도와 낯선 여행지의 에너지를 선명하게 기록하는 모험가입니다.",
-    analogProducts: ["KODAK_EKTAR", "HARMAN_PHOENIX_200"],
-    digitalProducts: ["SIGMA_BF", "WANDRD_PRVKE"]
-  },
-  ALLROUND_CREATOR: {
-    badge: "TYPE 08 · HYBRID CREATOR",
-    title: "순간을 콘텐츠로 담는 올라운더",
-    summary: "인물 스냅부터 브이로그까지 아날로그와 디지털을 넘나들며 스토리를 만듭니다.",
-    analogProducts: ["KODAK_PORTRA", "PENTAX_17"],
-    digitalProducts: ["SIGMA_ZOOM", "ZHIYUN_LIGHT"]
-  }
-};
+    .screen {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro Screen */
+    .intro-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-analog);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .intro-title {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.32;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+
+    .intro-desc {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.6;
+      margin-bottom: 26px;
+      word-break: keep-all;
+    }
+
+    .input-group {
+      margin-bottom: 24px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #E5E7EB;
+    }
+
+    .nickname-input {
+      width: 100%;
+      background: #121417;
+      border: 1.5px solid #374151;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      font-size: 16px;
+      color: #FFFFFF;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .nickname-input:focus {
+      border-color: var(--accent-analog);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    }
+
+    .nickname-input.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #D97706, #B45309);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* Question Screen */
+    .progress-wrap {
+      margin-bottom: 22px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #262A30;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-analog), var(--accent-digital));
+      width: 33.3%;
+      transition: width 0.3s ease;
+    }
+
+    .q-title {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+
+    .q-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 20px;
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-card {
+      background: #13161A;
+      border: 1.5px solid #2E343D;
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      color: var(--text-main);
+    }
+
+    .option-card:hover {
+      border-color: var(--accent-analog);
+      background: #1E2228;
+    }
+
+    .option-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-analog);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .option-main {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      word-break: keep-all;
+    }
+
+    .option-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .nav-row {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid #374151;
+      color: var(--text-sub);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Result Screen */
+    .result-hero {
+      background: linear-gradient(145deg, #21252B, #16181C);
+      border: 1px solid #323842;
+      border-radius: var(--radius-md);
+      padding: 22px 18px;
+      margin-bottom: 22px;
+    }
+
+    .result-user {
+      font-size: 13px;
+      color: #FBBF24;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .result-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #D1D5DB;
+      margin-bottom: 10px;
+    }
+
+    .result-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+
+    .result-summary {
+      font-size: 14px;
+      color: #D1D5DB;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+
+    .result-guide-tip {
+      font-size: 12.5px;
+      color: #9CA3AF;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 10px 12px;
+      border-radius: 8px;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .zone-section {
+      margin-bottom: 24px;
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .zone-title-analog {
+      font-size: 15px;
+      font-weight: 800;
+      color: #F59E0B;
+    }
+
+    .zone-title-digital {
+      font-size: 15px;
+      font-weight: 800;
+      color: #38BDF8;
+    }
+
+    .zone-count {
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .product-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .product-card {
+      background: #13161A;
+      border: 1px solid #2A2F37;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #1F242B;
+    }
+
+    .product-body {
+      padding: 11px 11px 13px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-cat {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .product-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #F9FAFB;
+      margin-bottom: 5px;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .product-reason {
+      font-size: 12px;
+      color: #9CA3AF;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .secondary-btn {
+      flex: 1;
+      background: #262A30;
+      color: #F3F4F6;
+      border: 1px solid #374151;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="brand-header">
+      <span>SAEKI P&amp;C POP-UP · TWO LENSES, ONE TASTE</span>
+      <span class="brand-badge">PHOTO TASTE LAB</span>
+    </header>
+
+    <!-- STEP 0: 닉네임 입력 (필수 유효성 검사) -->
+    <section id="screen-intro" class="screen active">
+      <div class="intro-kicker">ANALOG FILM &amp; DIGITAL FRAME</div>
+      <h1 class="intro-title">나의 사진 취향 찾기</h1>
+      <p class="intro-desc">
+        3가지 짧은 질문으로 나의 시선과 가장 잘 어울리는 <strong>아날로그 필름·카메라</strong>와
+        <strong>디지털 렌즈·조명·기어</strong> 처방전을 확인해 보세요.
+      </p>
+
+      <div class="input-group">
+        <label for="nickname-input" class="input-label">나의 닉네임 <span style="color:#EF4444;">*</span></label>
+        <input
+          type="text"
+          id="nickname-input"
+          class="nickname-input"
+          placeholder="닉네임을 입력해 주세요 (예: 을지로필름러)"
+          maxlength="16"
+          autocomplete="off"
+        />
+        <p id="nickname-error" class="error-msg">* 닉네임을 입력해야 다음 단계로 넘어갈 수 있습니다.</p>
+      </div>
+
+      <button type="button" id="start-btn" class="primary-btn">사진 취향 알아보기 →</button>
+    </section>
+
+    <!-- STEP 1~3: 질문 화면 -->
+    <section id="screen-question" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span id="q-step-label">QUESTION 01 / 03</span>
+          <span id="q-user-tag"></span>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <h2 id="q-title" class="q-title"></h2>
+      <p id="q-sub" class="q-sub"></p>
+
+      <div id="option-list" class="option-list"></div>
+
+      <div class="nav-row">
+        <button type="button" id="prev-btn" class="ghost-btn">← 이전 질문</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: 결과 및 복수 상품 매칭 화면 -->
+    <section id="screen-result" class="screen">
+      <div class="result-hero">
+        <div id="res-user" class="result-user"></div>
+        <span id="res-badge" class="result-badge"></span>
+        <h2 id="res-title" class="result-title"></h2>
+        <p id="res-summary" class="result-summary"></p>
+        <div id="res-guide" class="result-guide-tip"></div>
+      </div>
+
+      <!-- 아날로그 존 추천 (3종) -->
+      <div class="zone-section">
+        <div class="zone-header">
+          <span class="zone-title-analog">● ANALOG ZONE 추천 처방 (3종 선택지)</span>
+          <span class="zone-count">아날로그 Bar에서 실물 작례 확인</span>
+        </div>
+        <div id="analog-grid" class="product-grid"></div>
+      </div>
+
+      <!-- 디지털·기어 존 추천 (3종) -->
+      <div class="zone-section">
+        <div class="zone-header">
+          <span class="zone-title-digital">● DIGITAL &amp; GEAR ZONE 추천 처방 (3종 선택지)</span>
+          <span class="zone-count">디지털 Bar에서 직접 시연 가능</span>
+        </div>
+        <div id="digital-grid" class="product-grid"></div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" id="restart-btn" class="secondary-btn">처음으로 (다른 닉네임으로 테스트)</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // [추후 구글 스프레드시트 연동용 URL 홀딩 상태]
+    const GOOGLE_SHEET_WEBAPP_URL = "";
+
+    // 그래픽 대체 카드 자동 생성 함수 (외부 이미지 URL이 비어있을 때 자동 렌더링)
+    function makeFallbackProductPhoto(title, subtitle, accentHex) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1E2229"/>
+              <stop offset="100%" stop-color="#121418"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#g)"/>
+          <rect x="0" y="0" width="400" height="8" fill="${accentHex}"/>
+          <circle cx="350" cy="52" r="24" fill="${accentHex}" fill-opacity="0.22"/>
+          <text x="24" y="54" fill="${accentHex}" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">${subtitle}</text>
+          <text x="24" y="155" fill="#F9FAFB" font-family="sans-serif" font-size="22" font-weight="800">${title}</text>
+          <line x1="24" y1="180" x2="96" y2="180" stroke="${accentHex}" stroke-width="3"/>
+          <text x="24" y="268" fill="#6B7280" font-family="sans-serif" font-size="12" font-weight="600">SAEKI P&amp;C · TWO LENSES, ONE TASTE</text>
+        </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    // 1. 전체 상품 카탈로그 (35종: 로모그래피 100/400/800, 코닥 전체, 일포드/하만/켄트미어, 씨네스틸, 펜탁스17, 리코GR, 시그마, 라오와, 할로우, 지윤, 고독스, 짓조, 맨프로토, 원더드, 조비)
+    const PRODUCT_CATALOG_IMAGES = {
+      // === [ANALOG: KODAK COLOR FILM] ===
+      KODAK_COLORPLUS_200: {
+        category: "COLOR NEGATIVE · ISO 200",
+        name: "KODAK COLORPLUS 200",
+        reason: "합리적인 가격에 부드럽고 따뜻한 노란빛 웜톤을 담아내는 데일리 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("KODAK COLORPLUS 200", "WARM DAILY FILM", "#F59E0B")
+      },
+      KODAK_GOLD_200: {
+        category: "COLOR NEGATIVE · ISO 200",
+        name: "KODAK GOLD 200",
+        reason: "황금빛 햇살 아래 카페와 일상 스냅을 가장 포근하게 기록하는 스테디셀러",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("KODAK GOLD 200", "GOLDEN HOUR FILM", "#D97706")
+      },
+      KODAK_PRO_IMAGE_100: {
+        category: "COLOR NEGATIVE · ISO 100",
+        name: "KODAK PRO IMAGE 100",
+        reason: "맑고 투명한 피부 톤과 안정적인 색 재현력을 자랑하는 올라운드 컬러 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("KODAK PRO IMAGE 100", "CLEAR PORTRAIT FILM", "#F97316")
+      },
+      KODAK_ULTRAMAX_400: {
+        category: "COLOR NEGATIVE · ISO 400",
+        name: "KODAK ULTRAMAX 400",
+        reason: "실내외 어디서나 셔터 찬스를 놓치지 않는 전천후 고감도 스냅 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("KODAK ULTRAMAX 400", "ALL-ROUND 400 FILM", "#EA580C")
+      },
+      KODAK_PORTRA_400: {
+        category: "PRO COLOR · ISO 400",
+        name: "KODAK PORTRA 400",
+        reason: "섬세한 계조와 우아한 파스텔 피부 톤을 구현하는 프리미엄 인물·감성 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("KODAK PORTRA 400", "PRO PORTRAIT FILM", "#C2410C")
+      },
+      KODAK_PORTRA_800: {
+        category: "PRO COLOR · ISO 800",
+        name: "KODAK PORTRA 800",
+        reason: "어두운 밤거리와 실내 조명 아래서도 입자가 곱고 색감이 깊은 고감도 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("KODAK PORTRA 800", "NIGHT PRO COLOR FILM", "#9A3412")
+      },
+      KODAK_EKTAR: {
+        category: "ULTRA VIVID · ISO 100",
+        name: "KODAK EKTAR 100",
+        reason: "세계 최고 수준의 초미립자와 강렬한 채도로 대자연·건축 디테일을 살리는 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("KODAK EKTAR 100", "ULTRA VIVID FILM", "#DC2626")
+      },
+
+      // === [ANALOG: LOMOGRAPHY & HARMAN & CINESTILL] ===
+      LOMOGRAPHY_100: {
+        category: "VIVID COLOR · ISO 100",
+        name: "LOMOGRAPHY COLOR 100",
+        reason: "맑은 날의 푸른 하늘과 청량한 색감을 쨍하게 끌어올리는 로드트립 인기 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("LOMOGRAPHY COLOR 100", "BLUE SKY VIVID FILM", "#0284C7")
+      },
+      LOMOGRAPHY_800: {
+        category: "HIGH SPEED · ISO 800",
+        name: "LOMOGRAPHY COLOR 800",
+        reason: "야간 불빛과 네온 아래서 선명한 발색과 쫀득한 대비를 보여주는 고감도 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("LOMOGRAPHY COLOR 800", "NIGHT SNAP 800 FILM", "#7C3AED")
+      },
+      HARMAN_PHOENIX_200: {
+        category: "EXPERIMENTAL · ISO 200",
+        name: "HARMAN PHOENIX 200",
+        reason: "강렬한 콘트라스트와 독창적인 할레이션으로 남다른 개성을 담는 컬러 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("HARMAN PHOENIX 200", "EXPERIMENTAL COLOR", "#E11D48")
+      },
+      CINESTILL_800T: {
+        category: "CINEMA TUNGSTEN · ISO 800",
+        name: "CINESTILL 800T",
+        reason: "밤거리 네온사인 주변에 붉은 할레이션(빛번짐)을 만들어 영화 장면을 연출하는 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("CINESTILL 800T", "NIGHT CINEMA FILM", "#0369A1")
+      },
+      CINESTILL_400D: {
+        category: "CINEMA DAYLIGHT · ISO 400",
+        name: "CINESTILL 400D",
+        reason: "실내 조명과 자연광 모두에서 시네마틱한 톤과 부드러운 하이라이트를 내는 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("CINESTILL 400D", "DAYLIGHT CINEMA FILM", "#0E7490")
+      },
+
+      // === [ANALOG: ILFORD & KENTMERE B&W FILM] ===
+      ILFORD_HP5: {
+        category: "CLASSIC B&W · ISO 400",
+        name: "ILFORD HP5 PLUS 400",
+        reason: "풍부한 계조와 클래식한 은염 입자감을 자랑하는 스트리트 흑백 사진의 표준",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("ILFORD HP5 PLUS 400", "CLASSIC B&W FILM", "#475569")
+      },
+      ILFORD_XP2: {
+        category: "C-41 B&W · ISO 400",
+        name: "ILFORD XP2 SUPER 400",
+        reason: "입자가 매우 곱고 일반 컬러 현상소에서도 빠르게 현상 가능한 모던 흑백 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("ILFORD XP2 SUPER 400", "FINE GRAIN B&W FILM", "#64748B")
+      },
+      ILFORD_FP4_DELTA: {
+        category: "HIGH DETAIL B&W · ISO 100/125",
+        name: "ILFORD FP4 / DELTA 100",
+        reason: "피사체의 미세한 질감과 선예도를 극대화하는 정밀 아카이브용 저감도 흑백 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("ILFORD FP4 / DELTA 100", "HIGH DETAIL B&W", "#94A3B8")
+      },
+      KENTMERE_400: {
+        category: "STREET B&W · ISO 400",
+        name: "KENTMERE PAN 400",
+        reason: "부담 없는 가격으로 과감한 흑백 스냅과 고대비 구도를 즐기는 데일리 흑백 필름",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("KENTMERE PAN 400", "STREET B&W FILM", "#334155")
+      },
+
+      // === [ANALOG: FILM CAMERAS & SINGLE USE] ===
+      PENTAX_17: {
+        category: "HALF-FRAME CAMERA",
+        name: "PENTAX 17",
+        reason: "필름 1롤로 72컷을 기록하며 존포커싱과 아날로그 손맛을 즐길 수 있는 하프카메라",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("PENTAX 17", "HALF-FRAME CAMERA", "#D97706")
+      },
+      KODAK_FUNSAVER: {
+        category: "SINGLE USE CAMERA",
+        name: "KODAK FUNSAVER",
+        reason: "가방에 쏙 넣어 여행과 산책길에 별도 설정 없이 즉시 셔터를 누르는 일회용 카메라",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("KODAK FUNSAVER", "SINGLE USE CAMERA", "#F59E0B")
+      },
+      ILFORD_SINGLE_USE: {
+        category: "B&W SINGLE USE",
+        name: "ILFORD XP2 / HP5 일회용",
+        reason: "복잡한 카메라 없이도 감각적인 흑백 스냅을 바로 시작할 수 있는 흑백 일회용 카메라",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("ILFORD SINGLE USE", "B&W SINGLE USE", "#475569")
+      },
+      LOMOGRAPHY_SIMPLE: {
+        category: "COLOR GEL SINGLE USE",
+        name: "LOMOGRAPHY SIMPLE USE",
+        reason: "플래시 컬러 겔 필터로 파티와 야간 스냅에 몽환적인 색감을 입히는 재미있는 바디",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("LOMOGRAPHY SIMPLE USE", "COLOR GEL CAMERA", "#9333EA")
+      },
+
+      // === [DIGITAL: CAMERAS & LENSES] ===
+      SIGMA_BF: {
+        category: "FULL-FRAME DIGITAL",
+        name: "SIGMA BF",
+        reason: "직관적 미니멀 디자인과 풀프레임 화질로 여행지의 색감을 선명하게 담는 카메라",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("SIGMA BF", "MINIMAL FULL-FRAME", "#38BDF8")
+      },
+      RICOH_GR: {
+        category: "COMPACT SNAP CAMERA",
+        name: "RICOH GR III / IIIx",
+        reason: "포지티브 필름·하드 모노크롬 색감 시뮬레이션을 주머니 속에 품은 스냅의 정석",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("RICOH GR III / IIIx", "SNAP DIGITAL CAMERA", "#0EA5E9")
+      },
+      SIGMA_45: {
+        category: "I-SERIES PRIME LENS",
+        name: "SIGMA 45mm F2.8 DG",
+        reason: "가벼운 무게와 부드러운 배경 흐림으로 카페·일상 스냅에 최적화된 콤팩트 단렌즈",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("SIGMA 45mm F2.8 DG", "I-SERIES COMPACT", "#0284C7")
+      },
+      SIGMA_24: {
+        category: "I-SERIES WIDE LENS",
+        name: "SIGMA 24mm F2 / 17mm F4",
+        reason: "탁 트인 하늘과 거리 풍경을 시원하게 담아내는 메탈 경통의 광각 I-시리즈 렌즈",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("SIGMA 24mm / 17mm", "WIDE I-SERIES LENS", "#0369A1")
+      },
+      SIGMA_ART_35: {
+        category: "ART F1.2 / F1.4 PRIME",
+        name: "SIGMA 35mm / 50mm Art",
+        reason: "어두운 밤거리와 실내에서도 압도적인 밝기와 시네마틱 보케를 만드는 Art 단렌즈",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("SIGMA Art F1.2 / F1.4", "CINEMA ART LENS", "#1D4ED8")
+      },
+      SIGMA_ZOOM: {
+        category: "ALL-ROUND ZOOM LENS",
+        name: "SIGMA 24-70mm / 20-60mm",
+        reason: "인물·풍경·브이로그 영상까지 렌즈 교체 없이 완벽하게 대응하는 올라운드 표준 줌",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("SIGMA 24-70mm / 20-60mm", "ALL-ROUND ZOOM", "#2563EB")
+      },
+      LAOWA_MACRO_WIDE: {
+        category: "SPECIALTY OPTICS",
+        name: "LAOWA 매크로 & 초광각 렌즈",
+        reason: "건축물의 수직선과 피사체의 미세한 질감을 독창적인 시선으로 포착하는 특수 광학",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("LAOWA MACRO & WIDE", "SPECIALTY OPTICS", "#0D9488")
+      },
+
+      // === [DIGITAL & GEAR: LIGHTING, TRIPODS, BAGS, ACCESSORIES] ===
+      HARLOWE_LIGHT: {
+        category: "RETRO STUDIO LIGHT",
+        name: "HARLOWE 빈티지 지속광",
+        reason: "클래식 카메라를 닮은 감각적 디자인으로 실내 인물·정물에 따뜻한 무드를 더하는 조명",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("HARLOWE VINTAGE LIGHT", "RETRO STUDIO LIGHT", "#D97706")
+      },
+      ZHIYUN_LIGHT: {
+        category: "POCKET CREATOR LIGHT",
+        name: "ZHIYUN 몰러스 / 파이브레이",
+        reason: "손바닥 크기에서 뿜어져 나오는 고출력 빛으로 야간 촬영과 릴스 퀄리티를 높이는 조명",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("ZHIYUN POCKET LIGHT", "CREATOR LED LIGHT", "#0284C7")
+      },
+      GODOX_RETRO_LIGHT: {
+        category: "CLASSIC FLASH & LED",
+        name: "GODOX Lux 레트로 플래시",
+        reason: "필름·디지털 바디 위에 장착해 빈티지 직광 스냅의 감성을 완성하는 클래식 플래시",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("GODOX LUX FLASH", "CLASSIC FLASH", "#EA580C")
+      },
+      GITZO_TRIPOD: {
+        category: "HIGH-END CARBON TRIPOD",
+        name: "GITZO 트래블러 카본 삼각대",
+        reason: "흔들림 없는 정밀 구도와 건축·풍경 장노출 촬영을 지지하는 하이엔드 카본 삼각대",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("GITZO TRAVELER CARBON", "HIGH-END TRIPOD", "#475569")
+      },
+      MANFROTTO_TRIPOD: {
+        category: "VERSATILE TRIPOD",
+        name: "MANFROTTO 비프리 / 190",
+        reason: "야간 장노출 촬영과 조명 스탠드 활용까지 유연하게 대응하는 이탈리아 정통 삼각대",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("MANFROTTO BEFREE / 190", "VERSATILE TRIPOD", "#DC2626")
+      },
+      WANDRD_PRVKE: {
+        category: "CREATOR BACKPACK",
+        name: "WANDRD PRVKE 백팩",
+        reason: "바디·렌즈·노트북을 안전하게 수납하고 로드트립과 야외 출사를 쾌적하게 돕는 백팩",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("WANDRD PRVKE BACKPACK", "ADVENTURE BACKPACK", "#059669")
+      },
+      WANDRD_SLING: {
+        category: "DAILY CAMERA SLING",
+        name: "WANDRD ROGUE 슬링백",
+        reason: "가벼운 산책과 카페 투어 시 카메라와 필름을 즉시 꺼내 찍을 수 있는 데일리 슬링",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("WANDRD ROGUE SLING", "DAILY SLING BAG", "#0D9488")
+      },
+      JOBY_CREATOR: {
+        category: "MOBILE & VLOG GRIP",
+        name: "JOBY 고릴라포드 & 그립",
+        reason: "어디서나 감고 세워 스마트폰과 카메라 브이로그를 자유롭게 촬영하는 필수 그립",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("JOBY GORILLAPOD & GRIP", "CREATOR GRIP GEAR", "#E11D48")
+      },
+      CAMERA_ACCESSORY_KIT: {
+        category: "ESSENTIAL GEAR",
+        name: "스트랩 & 필터 액세서리 키트",
+        reason: "흑백 대비용 필터와 클래식 스트랩으로 나만의 스냅 촬영 스타일을 완성하는 소품",
+        imgUrl: "",
+        fallback: makeFallbackProductPhoto("STRAP & FILTER KIT", "PHOTO ACCESSORY", "#64748B")
+      }
+    };
+
+    // 2. 3문항 질문 정의 (2 x 2 x 2 = 8가지 취향 유형 정확 매핑)
+    const QUESTIONS = [
+      {
+        id: "Q1",
+        title: "내가 가장 카메라를 꺼내고 싶은 시간과 빛은?",
+        sub: "평소 가장 설레는 촬영 시간대를 선택해 주세요.",
+        options: [
+          {
+            code: "DAY",
+            tag: "OPTION A · DAYLIGHT & SUNSHINE",
+            main: "따스한 햇살이 비추는 낮 시간",
+            desc: "오후의 골든아워, 맑은 하늘, 자연광이 스며드는 카페와 여행지"
+          },
+          {
+            code: "NIGHT",
+            tag: "OPTION B · NIGHT & MOOD LIGHT",
+            main: "불빛이 켜지는 밤거리와 실내 무드",
+            desc: "네온사인, 비 온 뒤 젖은 아스팔트, 아늑한 실내 조명 아래의 순간"
+          }
+        ]
+      },
+      {
+        id: "Q2",
+        title: "프레임 안에 주로 담고 싶은 주인공은?",
+        sub: "뷰파인더와 액정 너머로 시선이 머무는 대상을 골라주세요.",
+        options: [
+          {
+            code: "SOFT",
+            tag: "OPTION A · PEOPLE & CASUAL SNAP",
+            main: "자연스러운 인물과 소소한 일상 스냅",
+            desc: "함께하는 사람의 표정, 가벼운 발걸음, 놓치기 싫은 그날의 공기"
+          },
+          {
+            code: "SHARP",
+            tag: "OPTION B · SCENE, TEXTURE & DETAIL",
+            main: "풍경·건축의 선과 피사체의 깊은 질감",
+            desc: "광활한 대자연, 기하학적 구도, 빛과 그림자가 만드는 밀도 있는 장면"
+          }
+        ]
+      },
+      {
+        id: "Q3",
+        title: "내가 추구하는 사진의 색감과 무드는?",
+        sub: "결과물을 마주했을 때 가장 기분 좋은 톤을 선택해 주세요.",
+        options: [
+          {
+            code: "COLOR",
+            tag: "OPTION A · VIVID & WARM COLOR",
+            main: "생동감 넘치는 다채로운 컬러와 온도",
+            desc: "햇살의 따뜻한 색감, 쨍한 푸른 하늘, 영화 같은 시네마 컬러"
+          },
+          {
+            code: "MONO_SPECIAL",
+            tag: "OPTION B · MONOCHROME & ARTISTIC MOOD",
+            main: "절제된 흑백 명암 또는 독창적인 연출 톤",
+            desc: "색을 덜어낸 깊이 있는 흑백, 빈티지 조명 연출, 남다른 화각의 재미"
+          }
+        ]
+      }
+    ];
+
+    // 3. 8대 취향 타이틀 & 유지된 설명 카피 & 6종(아날로그 3 + 디지털 3) 매칭 데이터
+    const TASTE_PROFILES = {
+      "DAY_SOFT_COLOR": {
+        badge: "TYPE 01 · WARM DAILY ARCHIVIST",
+        title: "햇살 머금은 일상의 기록가",
+        summary: "오후의 따뜻한 햇살 아래 카페와 산책길, 소중한 사람과의 포근한 온도를 자연스럽게 남기는 감성파입니다. 과한 세팅보다 가볍게 꺼내 들어 그날의 공기를 그대로 담는 기록을 즐깁니다.",
+        guide: "아날로그 존에서 따뜻한 웜톤 필름 2종과 하프카메라를, 디지털 존에서 필름 색감 시뮬레이션 바디와 가벼운 슬링백을 비교해 보세요.",
+        analog: ["KODAK_GOLD_200", "KODAK_COLORPLUS_200", "PENTAX_17"],
+        digital: ["RICOH_GR", "SIGMA_45", "WANDRD_SLING"]
+      },
+      "DAY_SOFT_MONO_SPECIAL": {
+        badge: "TYPE 02 · CASUAL SNAP COLLECTOR",
+        title: "가벼운 발걸음의 감성 수집가",
+        summary: "무거운 장비 대신 주머니 속 가벼운 카메라로 예기치 못한 순간과 유쾌한 장면을 수집합니다. 얽매이지 않는 자유로운 스냅과 즉흥적인 기록에서 가장 큰 즐거움을 느낍니다.",
+        guide: "아날로그 존에서는 부담 없이 즉시 셔터를 누르는 일회용·전천후 필름을, 디지털 존에서는 경쾌한 광각 렌즈와 어디서나 세울 수 있는 그립을 만나보세요.",
+        analog: ["KODAK_FUNSAVER", "LOMOGRAPHY_SIMPLE", "KODAK_ULTRAMAX_400"],
+        digital: ["SIGMA_24", "JOBY_CREATOR", "WANDRD_SLING"]
+      },
+      "NIGHT_SHARP_COLOR": {
+        badge: "TYPE 03 · NIGHT CINEMA DIRECTOR",
+        title: "네온 아래 밤의 시네마 디렉터",
+        summary: "어둠이 내린 도시의 불빛과 네온사인을 영화의 한 장면처럼 담아내는 연출가입니다. 빛번짐(할레이션)과 깊은 밤의 대비 속에서 드라마틱한 이야기를 만들어냅니다.",
+        guide: "아날로그 존의 고감도(ISO 800) 야간 필름 3종과 디지털 존의 F1.2/F1.4 대구경 렌즈·포켓 조명·야경 삼각대 조합을 직접 확인해 보세요.",
+        analog: ["CINESTILL_800T", "LOMOGRAPHY_800", "KODAK_PORTRA_800"],
+        digital: ["SIGMA_ART_35", "ZHIYUN_LIGHT", "MANFROTTO_TRIPOD"]
+      },
+      "NIGHT_SHARP_MONO_SPECIAL": {
+        badge: "TYPE 04 · VINTAGE MOOD STYLIST",
+        title: "빛을 빚어내는 빈티지 연출가",
+        summary: "실내 무드 조명과 세심한 빛의 각도로 인물의 깊은 분위기와 정물의 감성을 완성합니다. 빛을 기다리기보다 나만의 무드로 빛을 설계하는 아티스트적 기질을 지녔습니다.",
+        guide: "아날로그 존의 영화용 데이라이트·포트라 필름과 디지털 존의 빈티지 지속광(할로우)·레트로 플래시(고독스) 연출을 함께 체험해 보세요.",
+        analog: ["CINESTILL_400D", "KODAK_PORTRA_400", "PENTAX_17"],
+        digital: ["HARLOWE_LIGHT", "GODOX_RETRO_LIGHT", "SIGMA_ART_35"]
+      },
+      "NIGHT_SOFT_MONO_SPECIAL": {
+        badge: "TYPE 05 · STREET MONO ARCHIVIST",
+        title: "빛과 그림자의 고독한 아카이브",
+        summary: "화려한 색을 덜어낸 흑백의 명암과 거리의 결정적 순간, 인물의 깊은 표정에 집중하는 시선입니다. 시간이 흘러도 변치 않는 클래식한 입자감과 여운을 사랑합니다.",
+        guide: "아날로그 존의 일포드·켄트미어 흑백 라인업과 디지털 존의 리코 GR 모노크롬 모드·메탈 단렌즈의 묵직한 조작감을 경험해 보세요.",
+        analog: ["ILFORD_HP5", "KENTMERE_400", "ILFORD_SINGLE_USE"],
+        digital: ["RICOH_GR", "SIGMA_45", "CAMERA_ACCESSORY_KIT"]
+      },
+      "DAY_SHARP_MONO_SPECIAL": {
+        badge: "TYPE 06 · TEXTURE & OPTICS EXPLORER",
+        title: "디테일을 탐구하는 정밀한 시선",
+        summary: "건축물의 기하학적 선과 피사체의 미세한 질감을 남다른 화각으로 포착하는 탐구자입니다. 한 컷을 찍더라도 정교한 구도와 타협 없는 선예도를 추구합니다.",
+        guide: "아날로그 존의 초미립자·고선예 필름과 디지털 존의 라오와 매크로·초광각 특수 렌즈, 짓조 카본 삼각대의 정밀함을 직접 만져보세요.",
+        analog: ["ILFORD_XP2", "KODAK_EKTAR", "ILFORD_FP4_DELTA"],
+        digital: ["LAOWA_MACRO_WIDE", "GITZO_TRIPOD", "SIGMA_ZOOM"]
+      },
+      "DAY_SHARP_COLOR": {
+        badge: "TYPE 07 · VIVID SKY ADVENTURER",
+        title: "푸른 하늘을 달리는 비비드 탐험가",
+        summary: "맑은 날의 쨍한 채도와 푸른 하늘, 낯선 여행지와 로드트립의 에너지를 선명하게 기록하는 모험가입니다. 눈앞에 펼쳐진 대자연의 색감을 가장 생생하게 남기고 싶어 합니다.",
+        guide: "아날로그 존의 로모그래피 100·코닥 엑타 100·하만 피닉스 3종 컬러 필름과 디지털 존의 시그마 BF 풀프레임·원더드 백팩을 비교해 보세요.",
+        analog: ["LOMOGRAPHY_100", "KODAK_EKTAR", "HARMAN_PHOENIX_200"],
+        digital: ["SIGMA_BF", "SIGMA_24", "WANDRD_PRVKE"]
+      },
+      "NIGHT_SOFT_COLOR": {
+        badge: "TYPE 08 · HYBRID ALLROUND CREATOR",
+        title: "순간을 콘텐츠로 담는 올라운더",
+        summary: "인물 스냅부터 여행 기록, 브이로그 영상까지 아날로그와 디지털을 자유롭게 넘나들며 스토리를 만듭니다. 어떤 환경에서도 실패 없는 결과물을 뽑아내는 감각적인 크리에이터입니다.",
+        guide: "아날로그 존의 프로이미지 100·울트라맥스 400과 디지털 존의 표준 줌렌즈·포켓 조명·그립 키트로 사진과 영상을 동시에 완성해 보세요.",
+        analog: ["KODAK_PRO_IMAGE_100", "KODAK_ULTRAMAX_400", "PENTAX_17"],
+        digital: ["SIGMA_ZOOM", "ZHIYUN_LIGHT", "JOBY_CREATOR"]
+      }
+    };
+
+    // 상태 관리 객체
+    const state = {
+      nickname: "",
+      currentStep: 0,
+      answers: [] // [{ qId, code, label }]
+    };
+
+    // DOM 참조
+    const screenIntro = document.getElementById("screen-intro");
+    const screenQuestion = document.getElementById("screen-question");
+    const screenResult = document.getElementById("screen-result");
+
+    const nicknameInput = document.getElementById("nickname-input");
+    const nicknameError = document.getElementById("nickname-error");
+    const startBtn = document.getElementById("start-btn");
+
+    const qStepLabel = document.getElementById("q-step-label");
+    const qUserTag = document.getElementById("q-user-tag");
+    const progressFill = document.getElementById("progress-fill");
+    const qTitle = document.getElementById("q-title");
+    const qSub = document.getElementById("q-sub");
+    const optionList = document.getElementById("option-list");
+    const prevBtn = document.getElementById("prev-btn");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function showScreen(target) {
+      [screenIntro, screenQuestion, screenResult].forEach(el => el.classList.remove("active"));
+      target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 닉네임 실시간 입력 시 에러 해제
+    nicknameInput.addEventListener("input", () => {
+      if (nicknameInput.value.trim().length > 0) {
+        nicknameInput.classList.remove("error");
+        nicknameError.classList.remove("visible");
+      }
+    });
+
+    // 엔터키 지원
+    nicknameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        startBtn.click();
+      }
+    });
+
+    // 시작 버튼 클릭 (닉네임 미입력 차단)
+    startBtn.addEventListener("click", () => {
+      const val = nicknameInput.value.trim();
+      if (!val) {
+        nicknameInput.classList.add("error");
+        nicknameError.classList.add("visible");
+        nicknameInput.focus();
+        return;
+      }
+      state.nickname = val;
+      state.currentStep = 0;
+      state.answers = [];
+      renderQuestion();
+      showScreen(screenQuestion);
+    });
+
+    // 질문 렌더링
+    function renderQuestion() {
+      const idx = state.currentStep;
+      const q = QUESTIONS[idx];
+
+      qStepLabel.textContent = `QUESTION 0${idx + 1} / 0${QUESTIONS.length}`;
+      qUserTag.textContent = `${state.nickname} 님 진단 중`;
+      progressFill.style.width = `${((idx + 1) / QUESTIONS.length) * 100}%`;
+
+      qTitle.textContent = q.title;
+      qSub.textContent = q.sub;
+
+      optionList.innerHTML = "";
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card";
+        btn.innerHTML = `
+          <span class="option-tag">${opt.tag}</span>
+          <div class="option-main">${opt.main}</div>
+          <div class="option-desc">${opt.desc}</div>
+        `;
+        btn.addEventListener("click", () => handleSelectOption(q.id, opt));
+        optionList.appendChild(btn);
+      });
+
+      prevBtn.style.visibility = idx === 0 ? "hidden" : "visible";
+    }
+
+    // 선택지 클릭 처리
+    function handleSelectOption(qId, opt) {
+      state.answers[state.currentStep] = {
+        qId: qId,
+        code: opt.code,
+        label: opt.main
+      };
+
+      if (state.currentStep < QUESTIONS.length - 1) {
+        state.currentStep += 1;
+        renderQuestion();
+      } else {
+        renderResult();
+        showScreen(screenResult);
+      }
+    }
+
+    // 이전 버튼
+    prevBtn.addEventListener("click", () => {
+      if (state.currentStep > 0) {
+        state.currentStep -= 1;
+        renderQuestion();
+      }
+    });
+
+    // 상품 카드 HTML 생성
+    function createProductCardHTML(productKey) {
+      const item = PRODUCT_CATALOG_IMAGES[productKey];
+      if (!item) return "";
+      const imgSrc = item.imgUrl && item.imgUrl.trim() !== "" ? item.imgUrl : item.fallback;
+      return `
+        <article class="product-card">
+          <img class="product-thumb" src="${imgSrc}" alt="${item.name}" />
+          <div class="product-body">
+            <div class="product-cat">${item.category}</div>
+            <div class="product-name">${item.name}</div>
+            <div class="product-reason">${item.reason}</div>
+          </div>
+        </article>
+      `;
+    }
+
+    // 결과 렌더링 및 참여 데이터 로깅 준비
+    function renderResult() {
+      const comboKey = state.answers.map(a => a.code).join("_");
+      const profile = TASTE_PROFILES[comboKey] || TASTE_PROFILES["DAY_SOFT_COLOR"];
+
+      document.getElementById("res-user").textContent = `${state.nickname} 님의 사진 취향 처방전`;
+      document.getElementById("res-badge").textContent = profile.badge;
+      document.getElementById("res-title").textContent = profile.title;
+      document.getElementById("res-summary").textContent = profile.summary;
+      document.getElementById("res-guide").textContent = `💡 현장 큐레이션 가이드: ${profile.guide}`;
+
+      const analogGrid = document.getElementById("analog-grid");
+      analogGrid.innerHTML = profile.analog.map(key => createProductCardHTML(key)).join("");
+
+      const digitalGrid = document.getElementById("digital-grid");
+      digitalGrid.innerHTML = profile.digital.map(key => createProductCardHTML(key)).join("");
+
+      // 수집용 참여 데이터 페이로드 (추후 구글 스프레드시트 전송용)
+      const participantRecord = {
+        timestamp: new Date().toLocaleString("ko-KR"),
+        nickname: state.nickname,
+        q1_answer: state.answers[0]?.label || "",
+        q2_answer: state.answers[1]?.label || "",
+        q3_answer: state.answers[2]?.label || "",
+        resultTitle: profile.title,
+        recommendedAnalog: profile.analog.map(k => PRODUCT_CATALOG_IMAGES[k]?.name).join(", "),
+        recommendedDigital: profile.digital.map(k => PRODUCT_CATALOG_IMAGES[k]?.name).join(", ")
+      };
+
+      console.log("[참여자 데이터 생성 완료]", participantRecord);
+
+      // 스프레드시트 URL이 추후 입력되면 자동 전송
+      if (GOOGLE_SHEET_WEBAPP_URL) {
+        fetch(GOOGLE_SHEET_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(participantRecord)
+        }).catch(err => console.warn("Sheet logging skipped:", err));
+      }
+    }
+
+    // 처음으로 버튼
+    restartBtn.addEventListener("click", () => {
+      state.nickname = "";
+      state.currentStep = 0;
+      state.answers = [];
+      nicknameInput.value = "";
+      nicknameInput.classList.remove("error");
+      nicknameError.classList.remove("visible");
+      showScreen(screenIntro);
+    });
+  </script>
+</body>
+</html>
